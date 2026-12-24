@@ -311,9 +311,6 @@
           <span class="w-2 h-2 rounded-full bg-terracotta"></span>
           <span id="progress-text">Guided Therapy: 0 / 10 placed</span>
         </span>
-        <span id="offline-tip" class="hidden text-[11px] text-terracottaDark bg-peachSoft/80 px-2.5 py-1 rounded-full border border-peach/60">
-          Missing image? Edit <code>ROOM_CONFIG</code> / <code>STICKERS</code> in HTML
-        </span>
       </div>
 
       <!-- 4:3 Room Aspect-Ratio Stage matching isometric room image -->
@@ -780,7 +777,6 @@
     const dragGhost = document.getElementById('drag-ghost');
     const peekOverlay = document.getElementById('peek-overlay');
     const progressText = document.getElementById('progress-text');
-    const offlineTip = document.getElementById('offline-tip');
 
     let toastTimer = null;
     function showToast(msg) {
@@ -857,7 +853,6 @@
     roomBgImg.addEventListener('error', () => {
       roomBgImg.classList.add('hidden');
       bgFallback.classList.remove('hidden');
-      offlineTip.classList.remove('hidden');
     });
 
     function renderGuides() {
@@ -917,7 +912,6 @@
         img.className = 'w-full h-full object-contain diecut-img';
         img.onerror = () => {
           img.src = createFallbackSVG(def.name, def.src);
-          offlineTip.classList.remove('hidden');
         };
         wrap.appendChild(img);
 
