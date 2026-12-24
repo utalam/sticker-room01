@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Online Sticker Therapy — Cozy 3D Isometric Bedroom</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -168,51 +168,92 @@
     }
 
     .tray-item {
-      touch-action: none;
+      touch-action: pan-x;
       user-select: none;
+      -webkit-user-select: none;
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, border-color 0.18s ease;
+    }
+    @media (min-width: 1024px) {
+      .tray-item { touch-action: none; }
     }
     .tray-item:hover { transform: translateY(-3px) scale(1.03); }
     .tray-item:active { transform: scale(0.95); }
     .tray-item.is-completed { opacity: 0.55; }
+
+    /* Touch-friendly custom range slider thumbs (20px × 20px) */
+    input[type="range"].cozy-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E8DDD0;
+      outline: none;
+    }
+    input[type="range"].cozy-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #DC8567;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(66, 57, 52, 0.22);
+      cursor: pointer;
+    }
+    input[type="range"].cozy-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #DC8567;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(66, 57, 52, 0.22);
+      cursor: pointer;
+    }
+    input[type="range"].cozy-slider.is-sage::-webkit-slider-thumb { background: #86A596; }
+    input[type="range"].cozy-slider.is-sage::-moz-range-thumb { background: #86A596; }
+
+    /* Safe-area bottom padding for notched mobile devices */
+    .safe-pb {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans selection:bg-peach/30">
+<body class="min-h-[100dvh] flex flex-col font-sans selection:bg-peach/30">
 
   <!-- ================= TOP NAVIGATION BAR ================= -->
-  <header class="w-full px-3 pt-3 pb-2 sm:px-6 lg:px-8 z-30">
-    <div class="max-w-7xl mx-auto glass-card rounded-3xl px-4 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+  <header class="w-full px-3 pt-2.5 pb-1.5 sm:px-6 sm:pt-3 sm:pb-2 lg:px-8 z-30">
+    <div class="max-w-7xl mx-auto glass-card rounded-2xl sm:rounded-3xl px-3 py-2 sm:px-5 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-2xl bg-peachSoft border border-peach/60 flex items-center justify-center text-terracotta shadow-sm">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <div class="flex items-center gap-2 sm:gap-2.5 order-1">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-peachSoft border border-peach/60 flex items-center justify-center text-terracotta shadow-sm shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/>
             <path d="M19 16l.8 2 .2.2 2 .8-2 .8-.2.2-.8 2-.8-2-.2-.2-2-.8 2-.8.2-.2.8-2z"/>
           </svg>
         </div>
         <div>
-          <h1 class="font-display font-bold text-base sm:text-lg leading-tight text-espresso tracking-tight">Online Sticker Therapy</h1>
+          <h1 class="font-display font-bold text-sm sm:text-lg leading-tight text-espresso tracking-tight">Online Sticker Therapy</h1>
           <p class="text-[11px] text-espressoLight hidden sm:block">3D Isometric Cozy Bedroom</p>
         </div>
       </div>
 
-      <!-- Mode Switcher (Guided Therapy vs Free Decorate) -->
-      <div class="flex items-center bg-oatmeal/90 p-1 rounded-2xl border border-sand">
+      <!-- Mode Switcher (Full-width row on mobile, centered inline on desktop) -->
+      <div class="order-3 w-full md:order-2 md:w-auto flex items-center bg-oatmeal/90 p-1 rounded-2xl border border-sand">
         <button id="mode-guided" type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-white text-terracotta shadow-sm">
+          class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-white text-terracotta shadow-sm">
           Guided Therapy
         </button>
         <button id="mode-free" type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
+          class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
           Free Decorate
         </button>
       </div>
 
-      <!-- Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Actions (Icon-only on mobile for clean 375px fit) -->
+      <div class="flex items-center gap-1 sm:gap-2 order-2 md:order-3">
         <!-- Peek Guide Toggle -->
         <button id="btn-peek" type="button" title="Peek Target Layout Guide"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-peachSoft/80 hover:bg-peachSoft text-terracottaDark text-xs font-semibold transition cursor-pointer border border-peach/60">
+          class="min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-peachSoft/80 hover:bg-peachSoft text-terracottaDark text-xs font-semibold transition cursor-pointer border border-peach/60">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
             <circle cx="12" cy="12" r="3"/>
@@ -222,7 +263,7 @@
 
         <!-- Sound Toggle -->
         <button id="btn-sound" type="button" title="Toggle Sound"
-          class="p-2 rounded-xl bg-oatmeal/80 hover:bg-oatmeal text-espresso transition cursor-pointer border border-sand">
+          class="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl bg-oatmeal/80 hover:bg-oatmeal text-espresso transition cursor-pointer border border-sand">
           <span id="sound-on-icon">
             <svg class="w-4 h-4 text-sageDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -239,7 +280,7 @@
 
         <!-- Reset -->
         <button id="btn-reset" type="button" title="Reset Room"
-          class="p-2 rounded-xl bg-oatmeal/80 hover:bg-peachSoft text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
+          class="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl bg-oatmeal/80 hover:bg-peachSoft text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path>
           </svg>
@@ -247,22 +288,22 @@
 
         <!-- Save PNG -->
         <button id="btn-download" type="button" title="Save PNG Snapshot"
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sage hover:bg-sageDark text-white text-xs font-semibold transition cursor-pointer shadow-sm">
+          class="min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-sage hover:bg-sageDark text-white text-xs font-semibold transition cursor-pointer shadow-sm">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          <span>Save PNG</span>
+          <span class="hidden sm:inline">Save PNG</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ================= MAIN WORKSPACE ================= -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-3 pb-5 pt-1 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-4 lg:gap-5 items-stretch">
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 safe-pb pt-1 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-5 items-stretch">
 
     <!-- ROOM STAGE -->
-    <section class="flex-1 glass-card rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center relative overflow-hidden min-h-[340px] sm:min-h-[470px]">
+    <section class="flex-1 glass-card rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col items-center justify-center relative overflow-hidden">
 
       <!-- Top-left status badge -->
       <div class="w-full flex items-center justify-between mb-2 px-1 z-20">
@@ -308,21 +349,21 @@
 
       <!-- FLOATING SELECTION TOOLBAR (ISOMETRIC PERSPECTIVE ALIGNMENT) -->
       <div id="selection-toolbar"
-        class="hidden mt-3 z-30 glass-card rounded-2xl px-3 py-2 flex flex-col items-center gap-2 shadow-lg border-sand max-w-full">
+        class="hidden mt-3 z-30 glass-card rounded-2xl px-2.5 py-2 sm:px-3 flex flex-col items-center gap-2 shadow-lg border-sand w-full sm:w-auto max-w-full">
 
-        <!-- Row 1: Scale, Flip, Layering, Duplicate, Copy Config, Delete -->
-        <div class="flex flex-wrap justify-center items-center gap-1 sm:gap-1.5">
-          <button data-action="scale-down" type="button" title="Smaller" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+        <!-- Row 1: Scale, Flip, Layering, Duplicate, Copy Config, Delete, Done -->
+        <div class="w-full flex flex-wrap justify-center items-center gap-1 sm:gap-1.5">
+          <button data-action="scale-down" type="button" title="Smaller" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
           <span id="scale-badge" class="text-[11px] font-semibold text-espressoLight w-9 text-center tabular-nums">100%</span>
-          <button data-action="scale-up" type="button" title="Larger" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+          <button data-action="scale-up" type="button" title="Larger" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
 
-          <div class="w-px h-4 bg-sand mx-0.5"></div>
+          <div class="w-px h-4 bg-sand mx-0.5 hidden sm:block"></div>
 
-          <button data-action="flip" type="button" title="Flip Horizontal (Mirror Wall)" class="px-2 py-1.5 rounded-xl hover:bg-oatmeal text-espresso text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer">
+          <button data-action="flip" type="button" title="Flip Horizontal (Mirror Wall)" class="min-w-[36px] min-h-[36px] px-2 rounded-xl hover:bg-oatmeal text-espresso text-[11px] font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/>
               <path d="M12 20v2M12 14v2M12 8v2M12 2v2"/>
@@ -330,86 +371,89 @@
             <span class="hidden sm:inline">Flip</span>
           </button>
 
-          <button data-action="forward" type="button" title="Bring Forward" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+          <button data-action="forward" type="button" title="Bring Forward" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
             </svg>
           </button>
-          <button data-action="backward" type="button" title="Send Backward" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+          <button data-action="backward" type="button" title="Send Backward" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="4" width="12" height="12" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/>
             </svg>
           </button>
-          <button data-action="duplicate" type="button" title="Duplicate" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+          <button data-action="duplicate" type="button" title="Duplicate" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
           </button>
 
-          <div class="w-px h-4 bg-sand mx-0.5"></div>
-
           <button data-action="copy-config" type="button" title="Copy perfected position & angle for STICKERS config"
-            class="px-2 py-1.5 rounded-xl bg-oatmeal/70 hover:bg-sage/20 text-espresso hover:text-sageDark text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer border border-sand">
+            class="min-h-[36px] px-2.5 rounded-xl bg-oatmeal/70 hover:bg-sage/20 text-espresso hover:text-sageDark text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer border border-sand">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
-            <span>Copy Config</span>
+            <span class="hidden sm:inline">Copy Config</span>
           </button>
 
-          <button data-action="delete" type="button" title="Remove" class="p-1.5 rounded-xl hover:bg-peachSoft text-terracottaDark transition cursor-pointer">
+          <button data-action="delete" type="button" title="Remove" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-peachSoft text-terracottaDark transition cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
           </button>
+
+          <button data-action="done" type="button" title="Deselect sticker"
+            class="min-h-[36px] px-3 rounded-xl bg-sage hover:bg-sageDark text-white text-[11px] font-semibold transition cursor-pointer shadow-sm">
+            Done
+          </button>
         </div>
 
         <!-- Row 2: Isometric Plane Presets & Fine-Tune Perspective Sliders -->
-        <div class="w-full border-t border-sand/70 pt-2 flex flex-wrap justify-center items-center gap-x-2.5 gap-y-1.5">
+        <div class="w-full border-t border-sand/70 pt-2 flex flex-col items-center gap-2">
           <!-- Quick Plane Presets -->
-          <div class="flex items-center gap-1 bg-oatmeal/80 p-0.5 rounded-xl border border-sand">
+          <div class="flex flex-wrap justify-center items-center gap-1 bg-oatmeal/80 p-0.5 rounded-xl border border-sand">
             <button data-preset="normal" type="button" title="Reset to default orientation"
-              class="preset-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
+              class="preset-btn min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
               Normal
             </button>
             <button data-preset="left-wall" type="button" title="Align with Left Wall plane"
-              class="preset-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
+              class="preset-btn min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
               Left Wall
             </button>
             <button data-preset="right-wall" type="button" title="Align with Right Wall plane"
-              class="preset-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
+              class="preset-btn min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
               Right Wall
             </button>
             <button data-preset="floor" type="button" title="Align flat with Floor plane"
-              class="preset-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
+              class="preset-btn min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
               Floor
             </button>
           </div>
 
-          <!-- Fine-Tune Sliders -->
-          <div class="flex flex-wrap justify-center items-center gap-x-3 gap-y-1">
-            <label class="flex items-center gap-1.5 text-[11px] font-semibold text-espressoLight">
-              <span>Slant Y</span>
+          <!-- Fine-Tune Sliders (Clean stacked grid on mobile, inline row on desktop) -->
+          <div class="w-full grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-center items-center gap-2 sm:gap-x-3 sm:gap-y-1.5">
+            <label class="flex items-center gap-2 text-[11px] font-semibold text-espressoLight">
+              <span class="w-12 sm:w-auto shrink-0">Slant Y</span>
               <input id="skewy-slider" type="range" min="-35" max="35" value="0"
-                class="w-16 sm:w-20 accent-[#DC8567] cursor-pointer" />
-              <span id="skewy-badge" class="w-8 text-right text-espresso tabular-nums">0°</span>
+                class="cozy-slider flex-1 sm:flex-none sm:w-20 cursor-pointer" />
+              <span id="skewy-badge" class="w-8 text-right text-espresso tabular-nums shrink-0">0°</span>
             </label>
 
-            <label class="flex items-center gap-1.5 text-[11px] font-semibold text-espressoLight">
-              <span>Slant X</span>
+            <label class="flex items-center gap-2 text-[11px] font-semibold text-espressoLight">
+              <span class="w-12 sm:w-auto shrink-0">Slant X</span>
               <input id="skewx-slider" type="range" min="-35" max="35" value="0"
-                class="w-16 sm:w-20 accent-[#DC8567] cursor-pointer" />
-              <span id="skewx-badge" class="w-8 text-right text-espresso tabular-nums">0°</span>
+                class="cozy-slider flex-1 sm:flex-none sm:w-20 cursor-pointer" />
+              <span id="skewx-badge" class="w-8 text-right text-espresso tabular-nums shrink-0">0°</span>
             </label>
 
-            <label class="flex items-center gap-1.5 text-[11px] font-semibold text-espressoLight">
-              <span>Tilt</span>
+            <label class="flex items-center gap-2 text-[11px] font-semibold text-espressoLight">
+              <span class="w-12 sm:w-auto shrink-0">Tilt</span>
               <input id="rotate-slider" type="range" min="-30" max="30" value="0"
-                class="w-14 sm:w-16 accent-[#86A596] cursor-pointer" />
-              <span id="rotate-badge" class="w-8 text-right text-espresso tabular-nums">0°</span>
+                class="cozy-slider is-sage flex-1 sm:flex-none sm:w-16 cursor-pointer" />
+              <span id="rotate-badge" class="w-8 text-right text-espresso tabular-nums shrink-0">0°</span>
             </label>
 
             <button data-action="reset-angle" type="button" title="Reset Slant & Tilt to 0°"
-              class="px-2 py-1 rounded-lg bg-oatmeal hover:bg-peachSoft text-[11px] font-semibold text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
+              class="min-h-[34px] px-2.5 py-1 rounded-lg bg-oatmeal hover:bg-peachSoft text-[11px] font-semibold text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
               Reset Angle
             </button>
           </div>
@@ -417,17 +461,18 @@
       </div>
     </section>
 
-    <!-- STICKER TRAY -->
-    <aside class="w-full lg:w-72 xl:w-80 glass-card rounded-3xl p-4 flex flex-col max-h-[260px] lg:max-h-[calc(100vh-110px)]">
-      <div class="flex items-center justify-between mb-3 px-1">
+    <!-- STICKER TRAY (Horizontal swipe strip on mobile, 2-col vertical sidebar on desktop) -->
+    <aside class="w-full lg:w-72 xl:w-80 glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col lg:max-h-[calc(100vh-110px)]">
+      <div class="flex items-center justify-between mb-2 sm:mb-3 px-1">
         <div>
-          <h2 class="font-display font-bold text-base text-espresso">Furniture Tray</h2>
-          <p class="text-[11px] text-espressoLight">Drag onto the glowing outlines</p>
+          <h2 class="font-display font-bold text-sm sm:text-base text-espresso">Furniture Tray</h2>
+          <p class="text-[11px] text-espressoLight lg:hidden">Tap to place or drag up into room</p>
+          <p class="text-[11px] text-espressoLight hidden lg:block">Drag onto the glowing outlines</p>
         </div>
         <span id="sticker-count-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-oatmeal text-espressoLight border border-sand">10</span>
       </div>
 
-      <div id="sticker-tray" class="cozy-scroll overflow-y-auto pr-1 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 gap-2.5 pb-1">
+      <div id="sticker-tray" class="cozy-scroll flex flex-nowrap overflow-x-auto gap-2.5 pb-1.5 snap-x snap-mandatory lg:grid lg:grid-cols-2 lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1 lg:pb-1">
         <!-- Populated by JS -->
       </div>
     </aside>
@@ -444,6 +489,42 @@
       <div class="flex gap-2.5">
         <button id="modal-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-oatmeal hover:bg-sand text-espresso text-sm font-medium transition cursor-pointer">Cancel</button>
         <button id="modal-confirm" type="button" class="flex-1 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold transition cursor-pointer">Reset Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snapshot Preview Modal (Fallback for local file:// SecurityError) -->
+  <div id="snapshot-modal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card bg-cream rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-sand flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-display font-bold text-lg text-espresso">Unlock 1-Click PNG Download</h3>
+          <p class="text-xs sm:text-sm text-espressoLight mt-1">
+            Your browser marks local <code class="bg-oatmeal px-1 py-0.5 rounded text-espresso">file://</code> images as restricted when exporting to PNG. Select the images from your room folder once to unlock instant 1-click downloads for this session—or run this page with <strong>VS Code Live Server</strong> to skip this step completely.
+          </p>
+        </div>
+        <button id="snapshot-close" type="button" title="Close"
+          class="px-3 py-1.5 rounded-xl bg-oatmeal hover:bg-peachSoft text-espresso hover:text-terracottaDark text-xs font-semibold transition cursor-pointer shrink-0 border border-sand">
+          Close
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <input id="unlock-files-input" type="file" accept="image/*" multiple class="hidden" />
+        <button id="btn-unlock-download" type="button"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sage hover:bg-sageDark text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Select Your Room Images to Download PNG</span>
+        </button>
+        <span class="text-[11px] text-espressoLight">Tip: Press <strong>Ctrl+A</strong> / <strong>Cmd+A</strong> inside your room folder to select them all at once.</span>
+      </div>
+
+      <div id="snapshot-canvas-holder" class="w-full max-h-[58vh] overflow-auto flex items-center justify-center rounded-2xl bg-oatmeal/50 border border-sand/70 p-2">
+        <!-- Rendered live <canvas> injected here -->
       </div>
     </div>
   </div>
@@ -820,7 +901,7 @@
       STICKERS.forEach(def => {
         const isDone = state.mode === 'guided' && snappedIds.has(def.id);
         const card = document.createElement('div');
-        card.className = `tray-item bg-cream/95 hover:bg-white border border-sand rounded-2xl p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing relative ${isDone ? 'is-completed' : ''}`;
+        card.className = `tray-item w-20 shrink-0 snap-start lg:w-auto bg-cream/95 hover:bg-white border border-sand rounded-2xl p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing relative ${isDone ? 'is-completed' : ''}`;
         if (isDone) {
           const check = document.createElement('span');
           check.className = 'absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-sage text-white text-[10px] flex items-center justify-center font-bold';
@@ -957,11 +1038,13 @@
     }
 
     function handleTrayPointerDown(e, def) {
-      e.preventDefault();
-      SoundFX.playPeel();
+      const isTouch = e.pointerType === 'touch';
+      // Keep native horizontal scroll working on touch trays
+      if (!isTouch) e.preventDefault();
+
       const startX = e.clientX;
       const startY = e.clientY;
-      let moved = false;
+      let mode = 'pending'; // 'pending' | 'drag' | 'scroll'
 
       const ghostImg = document.createElement('img');
       ghostImg.src = def.src;
@@ -971,11 +1054,20 @@
       dragGhost.appendChild(ghostImg);
 
       const onMove = (ev) => {
-        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 7) {
-          moved = true;
+        if (mode === 'scroll') return;
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (mode === 'pending' && Math.hypot(dx, dy) > 8) {
+          // On touch screens, horizontal swipes scroll the tray instead of peeling
+          if (isTouch && Math.abs(dx) > Math.abs(dy)) {
+            mode = 'scroll';
+            return;
+          }
+          mode = 'drag';
+          SoundFX.playPeel();
           dragGhost.style.display = 'flex';
         }
-        if (moved) {
+        if (mode === 'drag') {
           dragGhost.style.left = `${ev.clientX}px`;
           dragGhost.style.top = `${ev.clientY}px`;
           const rect = roomStage.getBoundingClientRect();
@@ -991,13 +1083,21 @@
       const onUp = (ev) => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
         dragGhost.style.display = 'none';
         guideLayer.querySelectorAll('.is-near').forEach(el => el.classList.remove('is-near'));
 
+        if (mode === 'scroll') return;
+
         const rect = roomStage.getBoundingClientRect();
-        if (!moved) {
-          addSticker(def.id, 50 + (Math.random() - 0.5) * 6, 56 + (Math.random() - 0.5) * 6);
+        if (mode === 'pending') {
+          // Simple tap places the sticker cleanly and selects it for quick adjustment
+          const tx = state.mode === 'guided' ? def.defaultX : (50 + (Math.random() - 0.5) * 6);
+          const ty = state.mode === 'guided' ? def.defaultY : (56 + (Math.random() - 0.5) * 6);
+          SoundFX.playPeel();
+          addSticker(def.id, tx, ty);
         } else if (
+          mode === 'drag' &&
           rect.width > 0 && rect.height > 0 &&
           ev.clientX >= rect.left && ev.clientX <= rect.right &&
           ev.clientY >= rect.top && ev.clientY <= rect.bottom
@@ -1010,6 +1110,7 @@
 
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     }
 
     function addSticker(stickerId, xPct, yPct) {
@@ -1188,6 +1289,10 @@
         state.placed.splice(idx, 1);
         state.selectedUid = null;
         SoundFX.playRemove();
+      } else if (action === 'done') {
+        selectSticker(null);
+        SoundFX.playClick();
+        return;
       }
       saveState();
       renderGuides();
@@ -1255,75 +1360,212 @@
       showToast('Room cleared — ready to decorate again!');
     });
 
-    // Export High-Res PNG Snapshot (with sanitized perspective transforms)
-    function loadImg(src) {
+    /* =========================================================================
+     * 8. EXPORT HIGH-RES PNG SNAPSHOT (SAFE LOCAL / CORS + 1-CLICK UNLOCK)
+     * ========================================================================= */
+    const snapshotModal = document.getElementById('snapshot-modal');
+    const snapshotCanvasHolder = document.getElementById('snapshot-canvas-holder');
+    const unlockFilesInput = document.getElementById('unlock-files-input');
+    const btnUnlockDownload = document.getElementById('btn-unlock-download');
+    const exportDataUrlCache = {};
+
+    function getBaseNameLower(path) {
+      return String(path || '').split('/').pop().split('\\').pop().split('?')[0].toLowerCase();
+    }
+
+    function readFileAsDataUrl(file) {
       return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = () => res(reader.result);
+        reader.onerror = rej;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('snapshot-close').addEventListener('click', () => {
+      snapshotModal.classList.add('hidden');
+      SoundFX.playClick();
+    });
+    snapshotModal.addEventListener('click', (e) => {
+      if (e.target === snapshotModal) {
+        snapshotModal.classList.add('hidden');
+        SoundFX.playClick();
+      }
+    });
+
+    btnUnlockDownload.addEventListener('click', () => {
+      SoundFX.playClick();
+      unlockFilesInput.value = '';
+      unlockFilesInput.click();
+    });
+
+    unlockFilesInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      const knownNames = new Set([
+        getBaseNameLower(ROOM_CONFIG.emptyRoom),
+        ...STICKERS.map(s => getBaseNameLower(s.src))
+      ]);
+
+      let matchedCount = 0;
+      for (const file of files) {
+        const key = getBaseNameLower(file.name);
+        if (!knownNames.has(key)) continue;
+        try {
+          exportDataUrlCache[key] = await readFileAsDataUrl(file);
+          matchedCount++;
+        } catch (err) {
+          console.warn('Could not read selected file:', file.name, err);
+        }
+      }
+
+      if (matchedCount === 0) {
+        showToast('No matching room or sticker filenames were found in that selection.');
+        return;
+      }
+
+      snapshotModal.classList.add('hidden');
+      showToast(`Unlocked ${matchedCount} image${matchedCount === 1 ? '' : 's'} — downloading PNG...`);
+      await runPngExport();
+    });
+
+    function loadExportImage(src, existingImgEl = null) {
+      return new Promise((res, rej) => {
+        const cachedDataUrl = exportDataUrlCache[getBaseNameLower(src)];
+        if (cachedDataUrl) {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = rej;
+          i.src = cachedDataUrl;
+          return;
+        }
+        if (existingImgEl && existingImgEl.complete && existingImgEl.naturalWidth > 0) {
+          res(existingImgEl);
+          return;
+        }
         const i = new Image();
-        i.crossOrigin = 'anonymous';
+        // Only set crossOrigin for cross-origin http(s) URLs; never on relative paths or file://
+        if (location.protocol !== 'file:' && /^https?:\/\//i.test(src)) {
+          try {
+            if (new URL(src, location.href).origin !== location.origin) {
+              i.crossOrigin = 'anonymous';
+            }
+          } catch (e) { /* ignore URL parse errors */ }
+        }
         i.onload = () => res(i);
         i.onerror = rej;
         i.src = src;
       });
     }
 
-    document.getElementById('btn-download').addEventListener('click', async () => {
-      SoundFX.playClick();
+    function drawImageCover(ctx, img, w, h) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      if (!iw || !ih) return;
+      const imgRatio = iw / ih;
+      const targetRatio = w / h;
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      if (imgRatio > targetRatio) {
+        sw = ih * targetRatio;
+        sx = (iw - sw) / 2;
+      } else {
+        sh = iw / targetRatio;
+        sy = (ih - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    }
+
+    async function runPngExport() {
+      const W = 1600, H = 1200;
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FDF8F3';
+      ctx.fillRect(0, 0, W, H);
+
+      let drawnCount = 0;
+
+      // 1. Draw Room Background with object-cover framing
       try {
-        const W = 1600, H = 1200;
-        const c = document.createElement('canvas');
-        c.width = W;
-        c.height = H;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#FDF8F3';
-        ctx.fillRect(0, 0, W, H);
+        const bg = await loadExportImage(ROOM_CONFIG.emptyRoom, roomBgImg);
+        drawImageCover(ctx, bg, W, H);
+        drawnCount++;
+      } catch (e) { /* ignore if background missing */ }
 
+      // 2. Draw Placed Stickers sorted by zIndex with exact perspective transforms
+      const sorted = [...state.placed].sort((a, b) => safeNum(a.zIndex, 1) - safeNum(b.zIndex, 1));
+      for (const item of sorted) {
+        const def = getStickerDef(item.stickerId);
+        if (!def) continue;
         try {
-          const bg = await loadImg(ROOM_CONFIG.emptyRoom);
-          ctx.drawImage(bg, 0, 0, W, H);
-        } catch { /* ignore if missing */ }
+          const placedImgEl = stickersLayer.querySelector(`[data-uid="${item.uid}"] img`);
+          const trayImgEl = stickerTray.querySelector(`[data-sticker-id="${def.id}"] img`);
+          const img = await loadExportImage(def.src, placedImgEl || trayImgEl);
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          if (!iw || !ih) continue;
 
-        const sorted = [...state.placed].sort((a, b) => safeNum(a.zIndex, 1) - safeNum(b.zIndex, 1));
-        for (const item of sorted) {
-          const def = getStickerDef(item.stickerId);
-          if (!def) continue;
-          try {
-            const img = await loadImg(def.src);
-            const xPct = safeNum(item.xPct, def.defaultX);
-            const yPct = safeNum(item.yPct, def.defaultY);
-            const scale = safeNum(item.scale, 1);
-            const sxRad = (safeNum(item.skewX, 0) * Math.PI) / 180;
-            const syRad = (safeNum(item.skewY, 0) * Math.PI) / 180;
-            const rotRad = (safeNum(item.rotate, 0) * Math.PI) / 180;
-            const size = W * (((def.defaultScale || 14) * scale) / 100);
+          const xPct = safeNum(item.xPct, def.defaultX);
+          const yPct = safeNum(item.yPct, def.defaultY);
+          const scale = safeNum(item.scale, 1);
+          const sxRad = (safeNum(item.skewX, 0) * Math.PI) / 180;
+          const syRad = (safeNum(item.skewY, 0) * Math.PI) / 180;
+          const rotRad = (safeNum(item.rotate, 0) * Math.PI) / 180;
+          const size = W * (((def.defaultScale || 14) * scale) / 100);
 
-            ctx.save();
-            ctx.translate(W * (xPct / 100), H * (yPct / 100));
-            const tanY = Number.isFinite(Math.tan(syRad)) ? Math.tan(syRad) : 0;
-            const tanX = Number.isFinite(Math.tan(sxRad)) ? Math.tan(sxRad) : 0;
-            if (tanX !== 0 || tanY !== 0) {
-              ctx.transform(1, tanY, tanX, 1, 0, 0);
-            }
-            if (rotRad !== 0) ctx.rotate(rotRad);
-            if (item.flipX) ctx.scale(-1, 1);
+          ctx.save();
+          ctx.translate(W * (xPct / 100), H * (yPct / 100));
+          const tanY = Number.isFinite(Math.tan(syRad)) ? Math.tan(syRad) : 0;
+          const tanX = Number.isFinite(Math.tan(sxRad)) ? Math.tan(sxRad) : 0;
+          if (tanX !== 0 || tanY !== 0) {
+            ctx.transform(1, tanY, tanX, 1, 0, 0);
+          }
+          if (rotRad !== 0) ctx.rotate(rotRad);
+          if (item.flipX) ctx.scale(-1, 1);
 
-            const aspect = (img.width && img.height) ? (img.width / img.height) : 1;
-            let dw = size, dh = size;
-            if (aspect > 1) dh = size / aspect;
-            else dw = size * aspect;
-            ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
-            ctx.restore();
-          } catch { /* skip broken */ }
-        }
+          // Subtle soft shadow matching die-cut look on stage
+          ctx.shadowColor = 'rgba(66, 57, 52, 0.16)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 6;
 
+          const aspect = iw / ih;
+          let dw = size, dh = size;
+          if (aspect > 1) dh = size / aspect;
+          else dw = size * aspect;
+          ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+          drawnCount++;
+        } catch (e) { /* skip broken */ }
+      }
+
+      if (drawnCount === 0) {
+        showToast('No room or sticker images are loaded yet — check your image paths.');
+        return;
+      }
+
+      // 3. Export PNG or open 1-Click Unlock modal on file:// SecurityError
+      try {
+        const dataUrl = c.toDataURL('image/png');
         const a = document.createElement('a');
         a.download = 'my-sticker-therapy-room.png';
-        a.href = c.toDataURL('image/png');
+        a.href = dataUrl;
         a.click();
         SoundFX.playPop();
         showToast('Saved as my-sticker-therapy-room.png!');
-      } catch {
-        showToast('Could not export PNG (check local CORS or image paths).');
+      } catch (err) {
+        c.className = 'w-full h-auto rounded-2xl border border-sand shadow-sm block';
+        snapshotCanvasHolder.innerHTML = '';
+        snapshotCanvasHolder.appendChild(c);
+        snapshotModal.classList.remove('hidden');
+        SoundFX.playPop();
       }
+    }
+
+    document.getElementById('btn-download').addEventListener('click', async () => {
+      SoundFX.playClick();
+      await runPngExport();
     });
 
     // Init
