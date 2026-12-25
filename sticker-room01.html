@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Online Sticker Therapy — Cozy 3D Isometric Bedroom</title>
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Quicksand & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,6 +78,7 @@
       transform-origin: center center;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
       cursor: grab;
       transition: left 0.18s ease, top 0.18s ease;
     }
@@ -170,14 +171,34 @@
       display: none;
     }
 
+    /* Furniture Tray items — native scrolling enabled */
     .tray-item {
-      touch-action: none;
+      touch-action: pan-x pan-y;
       user-select: none;
+      -webkit-user-select: none;
+      scroll-snap-align: start;
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, border-color 0.18s ease;
     }
     .tray-item:hover { transform: translateY(-2px) scale(1.03); }
     .tray-item:active { transform: scale(0.95); }
     .tray-item.is-completed { opacity: 0.55; }
+
+    /* Smooth native touch scrolling & snap on mobile/tablet tray */
+    #sticker-tray {
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      overscroll-behavior-x: contain;
+    }
+    @media (min-width: 1024px) {
+      #sticker-tray {
+        scroll-snap-type: none;
+      }
+    }
+
+    /* Subtle right-edge fade hint on mobile tray */
+    .tray-scroll-fade {
+      background: linear-gradient(to left, rgba(255, 252, 248, 0.95), rgba(255, 252, 248, 0));
+    }
 
     /* Weather Ambient Overlays */
     @keyframes sunShift {
@@ -224,7 +245,7 @@
         </div>
       </div>
 
-      <!-- Mode Switcher (Free Decorate FIRST, Guided Therapy SECOND) -->
+      <!-- Mode Switcher (Free Decorate FIRST / Default, Guided Therapy SECOND) -->
       <div class="flex items-center bg-oatmeal/90 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl border border-sand shrink-0">
         <button id="mode-free" type="button"
           class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer bg-white text-sageDark shadow-sm">
@@ -273,7 +294,7 @@
           </svg>
         </button>
 
-        <!-- Postcard Icon Button (Replaces Save PNG) -->
+        <!-- Postcard Icon Button -->
         <button id="btn-download" type="button" title="Save Postcard" aria-label="Save Postcard"
           class="p-2 rounded-xl bg-sage hover:bg-sageDark text-white transition cursor-pointer shadow-sm">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -345,7 +366,7 @@
           <!-- Placed Stickers Layer -->
           <div id="stickers-layer" class="absolute inset-0 overflow-hidden"></div>
 
-          <!-- Ambient Weather Visual Layers (pointer-events: none so dragging is unobstructed) -->
+          <!-- Ambient Weather Visual Layers (pointer-events: none) -->
           <div id="weather-tint" class="absolute inset-0 pointer-events-none z-20 transition-colors duration-700"></div>
           <div id="weather-sunbeam" class="absolute inset-0 pointer-events-none z-20 weather-sunbeam hidden"></div>
           <div id="weather-lightning" class="absolute inset-0 pointer-events-none z-20 weather-lightning hidden"></div>
@@ -366,7 +387,7 @@
       <div id="selection-toolbar"
         class="hidden mt-2 z-30 glass-card rounded-2xl px-2 py-1.5 sm:px-3 sm:py-2 flex flex-col items-center gap-1.5 shadow-lg border-sand w-full max-w-full shrink-0">
 
-        <!-- Row 1: Primary quick actions (horizontally scrollable on small screens) -->
+        <!-- Row 1: Primary quick actions -->
         <div class="w-full flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar">
           <button data-action="scale-down" type="button" title="Smaller" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -465,13 +486,16 @@
       <div class="flex items-center justify-between mb-1.5 sm:mb-3 px-1">
         <div>
           <h2 class="font-display font-bold text-sm sm:text-base text-espresso leading-tight">Furniture Tray</h2>
-          <p class="text-[10px] sm:text-[11px] text-espressoLight">Tap or drag stickers into the room</p>
+          <p class="text-[10px] sm:text-[11px] text-espressoLight">Tap to add · Swipe to browse · Hold to drag</p>
         </div>
         <span id="sticker-count-badge" class="text-[11px] font-semibold px-2.5 py-0.5 sm:py-1 rounded-full bg-oatmeal text-espressoLight border border-sand">15</span>
       </div>
 
-      <div id="sticker-tray" class="cozy-scroll flex flex-nowrap overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto lg:grid lg:grid-cols-2 gap-2 sm:gap-2.5 pb-1 pr-1">
-        <!-- Populated by JS -->
+      <div class="relative flex-1 min-h-0 flex flex-col">
+        <div id="sticker-tray" class="cozy-scroll flex flex-nowrap overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto lg:grid lg:grid-cols-2 gap-2.5 sm:gap-3 pb-1.5 pr-8 lg:pr-1">
+          <!-- Populated by JS -->
+        </div>
+        <div class="tray-scroll-fade pointer-events-none absolute top-0 right-0 bottom-1 w-8 lg:hidden"></div>
       </div>
     </aside>
   </main>
@@ -519,7 +543,6 @@
       { id: 'chair',          name: 'Chair',         src: 'chair.png',          defaultX: 44, defaultY: 61, defaultScale: 12, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 5 },
       { id: 'writing-desk',   name: 'Writing Desk',  src: 'writing-desk.png',   defaultX: 38, defaultY: 56, defaultScale: 20, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 4 },
       { id: 'stool',          name: 'Stool',         src: 'stool.png',          defaultX: 51, defaultY: 79, defaultScale: 9,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 8 },
-      // 5 New Stickers
       { id: 'rug-round',      name: 'Round Rug',     src: 'rug-round.png',      defaultX: 48, defaultY: 69, defaultScale: 28, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 1 },
       { id: 'plant-monstera', name: 'Monstera',      src: 'plant-monstera.png', defaultX: 29, defaultY: 57, defaultScale: 13, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 4 },
       { id: 'plant-hanging',  name: 'Hanging Plant', src: 'plant-hanging.png',  defaultX: 26, defaultY: 32, defaultScale: 12, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 5 },
@@ -639,8 +662,11 @@
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.linearRampToValueAtTime(0.28, now + 0.35);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 2.6);
-        src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-        src.start(now); src.stop(now + 2.7);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 2.7);
       },
 
       updateAmbient(weather) {
@@ -698,6 +724,7 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.1);
       },
+
       playPop() {
         if (!this.enabled) return;
         this.init(); if (!this.ctx) return;
@@ -714,6 +741,7 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.14);
       },
+
       playChime() {
         if (!this.enabled) return;
         this.init(); if (!this.ctx) return;
@@ -730,6 +758,7 @@
           osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.95);
         });
       },
+
       playClick() {
         if (!this.enabled) return;
         this.init(); if (!this.ctx) return;
@@ -744,6 +773,7 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.05);
       },
+
       playRemove() {
         if (!this.enabled) return;
         this.init(); if (!this.ctx) return;
@@ -773,7 +803,7 @@
     }
 
     /* =========================================================================
-     * 3. STATE & LOCALSTORAGE (v3 defaults to Free Decorate)
+     * 3. STATE & LOCALSTORAGE (v3 defaults to Free Decorate & Sunshine)
      * ========================================================================= */
     const STORAGE_KEY = 'onlineStickerTherapy_v3';
     const state = {
@@ -821,7 +851,7 @@
     }
 
     /* =========================================================================
-     * 4. DOM REFERENCES
+     * 4. DOM REFERENCES & UTILITIES
      * ========================================================================= */
     const roomStage = document.getElementById('room-stage');
     const roomBgImg = document.getElementById('room-bg-img');
@@ -863,10 +893,7 @@
       toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-3'), 2600);
     }
 
-    async function copyTextSafely(text) {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fallback */ }
-      }
+    function copyTextSafely(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
@@ -875,6 +902,7 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
+      ta.setSelectionRange(0, text.length);
       let ok = false;
       try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       ta.remove();
@@ -903,7 +931,6 @@
      * 5. AMBIENT WEATHER CANVAS ENGINE
      * ========================================================================= */
     let weatherParticles = [];
-    let weatherRafId = null;
 
     function resizeWeatherCanvas() {
       const rect = roomStage.getBoundingClientRect();
@@ -946,7 +973,6 @@
             x: Math.random() * w,
             y: Math.random() * h,
             vx: i < 5 ? 4.5 + Math.random() * 2 : 1.6 + Math.random() * 1.6,
-            vy: Math.sin(Math.random() * Math.PI) * 0.5,
             phase: Math.random() * Math.PI * 2,
             size: i < 5 ? 45 + Math.random() * 55 : 4 + Math.random() * 4,
             color: leafColors[i % leafColors.length]
@@ -1020,7 +1046,7 @@
         });
       }
 
-      weatherRafId = requestAnimationFrame(animateWeather);
+      requestAnimationFrame(animateWeather);
     }
 
     function applyWeather(weatherKey, playAudio = false) {
@@ -1113,7 +1139,7 @@
       STICKERS.forEach(def => {
         const isDone = state.mode === 'guided' && snappedIds.has(def.id);
         const card = document.createElement('div');
-        card.className = `tray-item shrink-0 w-[74px] sm:w-[82px] lg:w-auto bg-cream/95 hover:bg-white border border-sand rounded-2xl p-1.5 sm:p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing relative ${isDone ? 'is-completed' : ''}`;
+        card.className = `tray-item shrink-0 w-[76px] sm:w-[84px] lg:w-auto bg-cream/95 hover:bg-white border border-sand rounded-2xl p-1.5 sm:p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing relative ${isDone ? 'is-completed' : ''}`;
         if (isDone) {
           const check = document.createElement('span');
           check.className = 'absolute top-1 right-1 w-4 h-4 rounded-full bg-sage text-white text-[10px] flex items-center justify-center font-bold';
@@ -1127,9 +1153,7 @@
         img.src = def.src;
         img.alt = def.name;
         img.className = 'w-full h-full object-contain diecut-img';
-        img.onerror = () => {
-          img.src = createFallbackSVG(def.name, def.src);
-        };
+        img.onerror = () => { img.src = createFallbackSVG(def.name, def.src); };
         wrap.appendChild(img);
 
         const label = document.createElement('span');
@@ -1242,7 +1266,7 @@
     }
 
     /* =========================================================================
-     * 7. POINTER EVENTS DRAG & DROP + MAGNETIC SNAP
+     * 7. POINTER EVENTS DRAG & DROP (SMOOTH MOBILE SCROLL + LONG-PRESS DRAG)
      * ========================================================================= */
     function checkMagneticSnap(def, xPct, yPct) {
       if (state.mode !== 'guided' || !def) return false;
@@ -1250,59 +1274,163 @@
     }
 
     function handleTrayPointerDown(e, def) {
-      e.preventDefault();
-      SoundFX.playPeel();
       const startX = e.clientX;
       const startY = e.clientY;
-      let moved = false;
+      let lastX = startX;
+      let lastY = startY;
 
-      const ghostImg = document.createElement('img');
-      ghostImg.src = def.src;
-      ghostImg.className = 'w-full h-full object-contain diecut-img';
-      ghostImg.onerror = () => { ghostImg.src = createFallbackSVG(def.name, def.src); };
-      dragGhost.innerHTML = '';
-      dragGhost.appendChild(ghostImg);
+      const prepareGhost = () => {
+        const ghostImg = document.createElement('img');
+        ghostImg.src = def.src;
+        ghostImg.className = 'w-full h-full object-contain diecut-img';
+        ghostImg.onerror = () => { ghostImg.src = createFallbackSVG(def.name, def.src); };
+        dragGhost.innerHTML = '';
+        dragGhost.appendChild(ghostImg);
+      };
 
-      const onMove = (ev) => {
-        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 7) {
-          moved = true;
-          dragGhost.style.display = 'flex';
+      const updateGhostAndGuide = (clientX, clientY) => {
+        dragGhost.style.left = `${clientX}px`;
+        dragGhost.style.top = `${clientY}px`;
+        const rect = roomStage.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const xPct = ((clientX - rect.left) / rect.width) * 100;
+          const yPct = ((clientY - rect.top) / rect.height) * 100;
+          const targetEl = guideLayer.querySelector(`[data-target-for="${def.id}"]`);
+          if (targetEl) targetEl.classList.toggle('is-near', checkMagneticSnap(def, xPct, yPct));
         }
-        if (moved) {
-          dragGhost.style.left = `${ev.clientX}px`;
-          dragGhost.style.top = `${ev.clientY}px`;
+      };
+
+      // Mouse pointer: immediate drag after > 7px movement, click to add
+      if (e.pointerType === 'mouse') {
+        e.preventDefault();
+        SoundFX.playPeel();
+        let moved = false;
+        prepareGhost();
+
+        const onMove = (ev) => {
+          if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 7) {
+            moved = true;
+            dragGhost.style.display = 'flex';
+          }
+          if (moved) {
+            updateGhostAndGuide(ev.clientX, ev.clientY);
+          }
+        };
+
+        const cleanup = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', cleanup);
+          dragGhost.style.display = 'none';
+          guideLayer.querySelectorAll('.is-near').forEach(el => el.classList.remove('is-near'));
+        };
+
+        const onUp = (ev) => {
+          cleanup();
           const rect = roomStage.getBoundingClientRect();
-          if (rect.width > 0 && rect.height > 0) {
+          if (!moved) {
+            addSticker(def.id, 50 + (Math.random() - 0.5) * 8, 56 + (Math.random() - 0.5) * 8);
+          } else if (
+            rect.width > 0 && rect.height > 0 &&
+            ev.clientX >= rect.left && ev.clientX <= rect.right &&
+            ev.clientY >= rect.top && ev.clientY <= rect.bottom
+          ) {
             const xPct = ((ev.clientX - rect.left) / rect.width) * 100;
             const yPct = ((ev.clientY - rect.top) / rect.height) * 100;
-            const targetEl = guideLayer.querySelector(`[data-target-for="${def.id}"]`);
-            if (targetEl) targetEl.classList.toggle('is-near', checkMagneticSnap(def, xPct, yPct));
+            addSticker(def.id, xPct, yPct);
           }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', cleanup);
+        return;
+      }
+
+      // Touch / Pen pointer: DO NOT preventDefault on pointerdown so native scroll works smoothly
+      let isDragging = false;
+      let scrolled = false;
+      let holdTimer = null;
+
+      const onTouchMoveLock = (ev) => {
+        if (isDragging) {
+          ev.preventDefault();
         }
+      };
+
+      const onMove = (ev) => {
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+        const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+
+        if (!isDragging) {
+          if (dist > 10) {
+            scrolled = true;
+            if (holdTimer) {
+              clearTimeout(holdTimer);
+              holdTimer = null;
+            }
+          }
+          return;
+        }
+
+        updateGhostAndGuide(ev.clientX, ev.clientY);
+      };
+
+      const cleanup = () => {
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        window.removeEventListener('touchmove', onTouchMoveLock, { passive: false });
+        dragGhost.style.display = 'none';
+        guideLayer.querySelectorAll('.is-near').forEach(el => el.classList.remove('is-near'));
+      };
+
+      const onCancel = () => {
+        cleanup();
       };
 
       const onUp = (ev) => {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        dragGhost.style.display = 'none';
-        guideLayer.querySelectorAll('.is-near').forEach(el => el.classList.remove('is-near'));
+        const wasDragging = isDragging;
+        const wasScrolled = scrolled;
+        const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+        cleanup();
 
-        const rect = roomStage.getBoundingClientRect();
-        if (!moved) {
+        if (wasDragging) {
+          const rect = roomStage.getBoundingClientRect();
+          if (
+            rect.width > 0 && rect.height > 0 &&
+            ev.clientX >= rect.left && ev.clientX <= rect.right &&
+            ev.clientY >= rect.top && ev.clientY <= rect.bottom
+          ) {
+            const xPct = ((ev.clientX - rect.left) / rect.width) * 100;
+            const yPct = ((ev.clientY - rect.top) / rect.height) * 100;
+            addSticker(def.id, xPct, yPct);
+          }
+        } else if (!wasScrolled && dist <= 10) {
           addSticker(def.id, 50 + (Math.random() - 0.5) * 8, 56 + (Math.random() - 0.5) * 8);
-        } else if (
-          rect.width > 0 && rect.height > 0 &&
-          ev.clientX >= rect.left && ev.clientX <= rect.right &&
-          ev.clientY >= rect.top && ev.clientY <= rect.bottom
-        ) {
-          const xPct = ((ev.clientX - rect.left) / rect.width) * 100;
-          const yPct = ((ev.clientY - rect.top) / rect.height) * 100;
-          addSticker(def.id, xPct, yPct);
         }
       };
 
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        if (scrolled) return;
+        isDragging = true;
+        window.addEventListener('touchmove', onTouchMoveLock, { passive: false });
+        SoundFX.playPeel();
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) { /* ignore */ }
+        prepareGhost();
+        dragGhost.style.display = 'flex';
+        updateGhostAndGuide(lastX, lastY);
+      }, 260);
+
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
     }
 
     function addSticker(stickerId, xPct, yPct) {
@@ -1373,6 +1501,7 @@
         try { el.releasePointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
         el.removeEventListener('pointermove', onMove);
         el.removeEventListener('pointerup', onUp);
+        el.removeEventListener('pointercancel', onUp);
         el.classList.remove('is-dragging');
         guideLayer.querySelectorAll('.is-near').forEach(t => t.classList.remove('is-near'));
 
@@ -1398,6 +1527,7 @@
 
       el.addEventListener('pointermove', onMove);
       el.addEventListener('pointerup', onUp);
+      el.addEventListener('pointercancel', onUp);
     }
 
     roomStage.addEventListener('pointerdown', (e) => {
@@ -1417,7 +1547,7 @@
       SoundFX.playClick();
     });
 
-    selectionToolbar.addEventListener('click', async (e) => {
+    selectionToolbar.addEventListener('click', (e) => {
       const presetBtn = e.target.closest('button[data-preset]');
       if (presetBtn && state.selectedUid) {
         const item = state.placed.find(p => p.uid === state.selectedUid);
@@ -1456,7 +1586,7 @@
       } else if (action === 'copy-config' && def) {
         const finalScale = Math.round((def.defaultScale || 14) * safeNum(item.scale, 1));
         const snippet = `{ defaultX: ${Math.round(safeNum(item.xPct, def.defaultX))}, defaultY: ${Math.round(safeNum(item.yPct, def.defaultY))}, defaultScale: ${finalScale}, flip: ${Boolean(item.flipX)}, defaultSkewX: ${safeNum(item.skewX, 0)}, defaultSkewY: ${safeNum(item.skewY, 0)}, defaultRotate: ${safeNum(item.rotate, 0)} }`;
-        const ok = await copyTextSafely(snippet);
+        const ok = copyTextSafely(snippet);
         SoundFX.playPop();
         showToast(ok ? `Copied ${def.name} config!` : 'Could not copy config.');
         return;
@@ -1524,7 +1654,7 @@
       SoundFX.playClick();
     });
 
-    // Sound Toggle (respects ambient weather audio too)
+    // Sound Toggle
     document.getElementById('btn-sound').addEventListener('click', () => {
       SoundFX.enabled = !SoundFX.enabled;
       document.getElementById('sound-on-icon').classList.toggle('hidden', !SoundFX.enabled);
@@ -1571,7 +1701,7 @@
         const CW = 1600, CH = 1320;
         const pad = 56;
         const RW = CW - pad * 2;
-        const RH = Math.round(RW * 0.75); // 4:3 room inside postcard
+        const RH = Math.round(RW * 0.75);
 
         const c = document.createElement('canvas');
         c.width = CW;
@@ -1599,7 +1729,7 @@
         try {
           const bg = await loadImg(ROOM_CONFIG.emptyRoom);
           ctx.drawImage(bg, pad, pad, RW, RH);
-        } catch { /* ignore if missing */ }
+        } catch (e) { /* ignore if missing */ }
 
         const sorted = [...state.placed].sort((a, b) => safeNum(a.zIndex, 1) - safeNum(b.zIndex, 1));
         for (const item of sorted) {
@@ -1629,7 +1759,7 @@
             else dw = size * aspect;
             ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
             ctx.restore();
-          } catch { /* skip broken */ }
+          } catch (e) { /* skip broken */ }
         }
 
         // Apply active weather tint overlay on postcard room
@@ -1656,7 +1786,7 @@
         ctx.fillText(wMeta.icon, CW - 122, 128);
         ctx.restore();
 
-        // Delicate bottom caption
+        // Bottom caption
         const dateStr = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         ctx.fillStyle = '#7A6D65';
         ctx.font = '600 28px Quicksand, Inter, sans-serif';
@@ -1670,7 +1800,7 @@
         a.click();
         SoundFX.playPop();
         showToast('Postcard saved!');
-      } catch {
+      } catch (err) {
         showToast('Could not export postcard (check image paths).');
       }
     });
