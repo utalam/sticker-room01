@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Online Sticker Therapy — Cozy 3D Isometric Bedroom</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -47,14 +47,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .cozy-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .cozy-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .cozy-scroll::-webkit-scrollbar-track { background: transparent; }
     .cozy-scroll::-webkit-scrollbar-thumb { background: #E0D3C4; border-radius: 9999px; }
     .cozy-scroll::-webkit-scrollbar-thumb:hover { background: #CBBBA8; }
 
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     /* Glass card container */
     .glass-card {
-      background: rgba(255, 252, 248, 0.86);
+      background: rgba(255, 252, 248, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(232, 221, 208, 0.9);
@@ -168,102 +171,86 @@
     }
 
     .tray-item {
-      touch-action: pan-x;
+      touch-action: none;
       user-select: none;
-      -webkit-user-select: none;
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, border-color 0.18s ease;
     }
-    @media (min-width: 1024px) {
-      .tray-item { touch-action: none; }
-    }
-    .tray-item:hover { transform: translateY(-3px) scale(1.03); }
+    .tray-item:hover { transform: translateY(-2px) scale(1.03); }
     .tray-item:active { transform: scale(0.95); }
     .tray-item.is-completed { opacity: 0.55; }
 
-    /* Touch-friendly custom range slider thumbs (20px × 20px) */
-    input[type="range"].cozy-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      border-radius: 9999px;
-      background: #E8DDD0;
-      outline: none;
+    /* Weather Ambient Overlays */
+    @keyframes sunShift {
+      0%, 100% { opacity: 0.62; transform: translate(0, 0) scale(1); }
+      50% { opacity: 0.85; transform: translate(2%, 1%) scale(1.04); }
     }
-    input[type="range"].cozy-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 9999px;
-      background: #DC8567;
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(66, 57, 52, 0.22);
-      cursor: pointer;
+    .weather-sunbeam {
+      background: linear-gradient(125deg,
+        rgba(255, 232, 163, 0.42) 0%,
+        rgba(255, 224, 140, 0.18) 28%,
+        rgba(255, 240, 200, 0.0) 62%);
+      animation: sunShift 7s ease-in-out infinite;
     }
-    input[type="range"].cozy-slider::-moz-range-thumb {
-      width: 20px;
-      height: 20px;
-      border-radius: 9999px;
-      background: #DC8567;
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(66, 57, 52, 0.22);
-      cursor: pointer;
-    }
-    input[type="range"].cozy-slider.is-sage::-webkit-slider-thumb { background: #86A596; }
-    input[type="range"].cozy-slider.is-sage::-moz-range-thumb { background: #86A596; }
 
-    /* Safe-area bottom padding for notched mobile devices */
-    .safe-pb {
-      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    @keyframes lightningFlash {
+      0%, 91%, 94%, 100% { opacity: 0; }
+      92% { opacity: 0.6; }
+      93% { opacity: 0.15; }
+      93.6% { opacity: 0.45; }
+    }
+    .weather-lightning {
+      background: rgba(240, 246, 255, 0.85);
+      opacity: 0;
+      animation: lightningFlash 6.5s infinite;
     }
   </style>
 </head>
-<body class="min-h-[100dvh] flex flex-col font-sans selection:bg-peach/30">
+<body class="h-[100dvh] lg:min-h-screen lg:h-auto flex flex-col font-sans selection:bg-peach/30 overflow-hidden lg:overflow-x-hidden lg:overflow-y-auto">
 
   <!-- ================= TOP NAVIGATION BAR ================= -->
-  <header class="w-full px-3 pt-2.5 pb-1.5 sm:px-6 sm:pt-3 sm:pb-2 lg:px-8 z-30">
-    <div class="max-w-7xl mx-auto glass-card rounded-2xl sm:rounded-3xl px-3 py-2 sm:px-5 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+  <header class="w-full px-2.5 pt-2 pb-1 sm:px-5 lg:px-8 lg:pt-3 lg:pb-2 z-30 shrink-0">
+    <div class="max-w-7xl mx-auto glass-card rounded-2xl sm:rounded-3xl px-2.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-2 sm:gap-2.5 order-1">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-peachSoft border border-peach/60 flex items-center justify-center text-terracotta shadow-sm shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-peachSoft border border-peach/60 flex items-center justify-center text-terracotta shadow-sm">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/>
             <path d="M19 16l.8 2 .2.2 2 .8-2 .8-.2.2-.8 2-.8-2-.2-.2-2-.8 2-.8.2-.2.8-2z"/>
           </svg>
         </div>
-        <div>
-          <h1 class="font-display font-bold text-sm sm:text-lg leading-tight text-espresso tracking-tight">Online Sticker Therapy</h1>
-          <p class="text-[11px] text-espressoLight hidden sm:block">3D Isometric Cozy Bedroom</p>
+        <div class="hidden sm:block">
+          <h1 class="font-display font-bold text-sm sm:text-base lg:text-lg leading-tight text-espresso tracking-tight">Sticker Therapy</h1>
+          <p class="text-[11px] text-espressoLight hidden lg:block">3D Isometric Cozy Bedroom</p>
         </div>
       </div>
 
-      <!-- Mode Switcher (Full-width row on mobile, centered inline on desktop) -->
-      <div class="order-3 w-full md:order-2 md:w-auto flex items-center bg-oatmeal/90 p-1 rounded-2xl border border-sand">
-        <button id="mode-guided" type="button"
-          class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-white text-terracotta shadow-sm">
-          Guided Therapy
-        </button>
+      <!-- Mode Switcher (Free Decorate FIRST, Guided Therapy SECOND) -->
+      <div class="flex items-center bg-oatmeal/90 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl border border-sand shrink-0">
         <button id="mode-free" type="button"
-          class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
+          class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer bg-white text-sageDark shadow-sm">
           Free Decorate
+        </button>
+        <button id="mode-guided" type="button"
+          class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
+          Guided Therapy
         </button>
       </div>
 
-      <!-- Actions (Icon-only on mobile for clean 375px fit) -->
-      <div class="flex items-center gap-1 sm:gap-2 order-2 md:order-3">
+      <!-- Compact Actions -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <!-- Peek Guide Toggle -->
-        <button id="btn-peek" type="button" title="Peek Target Layout Guide"
-          class="min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-peachSoft/80 hover:bg-peachSoft text-terracottaDark text-xs font-semibold transition cursor-pointer border border-peach/60">
+        <button id="btn-peek" type="button" title="Peek Target Layout Guide" aria-label="Peek Guide"
+          class="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-2 rounded-xl bg-peachSoft/80 hover:bg-peachSoft text-terracottaDark text-xs font-semibold transition cursor-pointer border border-peach/60">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
             <circle cx="12" cy="12" r="3"/>
           </svg>
-          <span class="hidden sm:inline">Peek Guide</span>
+          <span class="hidden md:inline">Peek Guide</span>
         </button>
 
         <!-- Sound Toggle -->
-        <button id="btn-sound" type="button" title="Toggle Sound"
-          class="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl bg-oatmeal/80 hover:bg-oatmeal text-espresso transition cursor-pointer border border-sand">
+        <button id="btn-sound" type="button" title="Toggle Sound & Ambient Audio" aria-label="Toggle Sound"
+          class="p-2 rounded-xl bg-oatmeal/80 hover:bg-oatmeal text-espresso transition cursor-pointer border border-sand">
           <span id="sound-on-icon">
             <svg class="w-4 h-4 text-sageDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -279,88 +266,119 @@
         </button>
 
         <!-- Reset -->
-        <button id="btn-reset" type="button" title="Reset Room"
-          class="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl bg-oatmeal/80 hover:bg-peachSoft text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
+        <button id="btn-reset" type="button" title="Reset Room" aria-label="Reset Room"
+          class="p-2 rounded-xl bg-oatmeal/80 hover:bg-peachSoft text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path>
           </svg>
         </button>
 
-        <!-- Save PNG -->
-        <button id="btn-download" type="button" title="Save PNG Snapshot"
-          class="min-w-[36px] min-h-[36px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-sage hover:bg-sageDark text-white text-xs font-semibold transition cursor-pointer shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+        <!-- Postcard Icon Button (Replaces Save PNG) -->
+        <button id="btn-download" type="button" title="Save Postcard" aria-label="Save Postcard"
+          class="p-2 rounded-xl bg-sage hover:bg-sageDark text-white transition cursor-pointer shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+            <rect x="15" y="7" width="4" height="4.5" rx="0.8"></rect>
+            <line x1="12" y1="7" x2="12" y2="17"></line>
+            <line x1="5" y1="10" x2="9.5" y2="10"></line>
+            <line x1="5" y1="13.5" x2="9.5" y2="13.5"></line>
           </svg>
-          <span class="hidden sm:inline">Save PNG</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ================= MAIN WORKSPACE ================= -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-3 safe-pb pt-1 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-3 sm:gap-4 lg:gap-5 items-stretch">
+  <!-- ================= MAIN WORKSPACE (Mobile 3-zone / Desktop 2-col) ================= -->
+  <main class="flex-1 min-h-0 w-full max-w-7xl mx-auto px-2.5 pb-2.5 pt-1 sm:px-5 lg:px-8 lg:pb-6 flex flex-col lg:flex-row gap-2.5 lg:gap-5 items-stretch">
 
-    <!-- ROOM STAGE -->
-    <section class="flex-1 glass-card rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col items-center justify-center relative overflow-hidden">
+    <!-- ROOM STAGE SECTION -->
+    <section class="flex-1 min-h-0 glass-card rounded-2xl sm:rounded-3xl p-2 sm:p-4 flex flex-col items-center justify-center relative overflow-hidden">
 
-      <!-- Top-left status badge -->
-      <div class="w-full flex items-center justify-between mb-2 px-1 z-20">
-        <span id="progress-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cream border border-sand text-xs font-semibold text-espressoLight shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-terracotta"></span>
-          <span id="progress-text">Guided Therapy: 0 / 10 placed</span>
+      <!-- Compact Status + Weather Pills Bar -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-1.5 mb-2 px-0.5 z-20 shrink-0">
+        <!-- Status Badge -->
+        <span id="progress-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream border border-sand text-[11px] font-semibold text-espressoLight shadow-sm">
+          <span id="progress-dot" class="w-2 h-2 rounded-full bg-sage"></span>
+          <span id="progress-text">Free Decorate: 0 stickers</span>
         </span>
+
+        <!-- Ambient Weather Selector -->
+        <div id="weather-bar" class="flex items-center gap-1 bg-oatmeal/85 p-0.5 rounded-full border border-sand overflow-x-auto no-scrollbar max-w-full">
+          <button data-weather="sunshine" type="button" title="Sunshine"
+            class="weather-btn px-2 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 whitespace-nowrap">
+            <span>☀️</span><span class="hidden sm:inline">Sunshine</span>
+          </button>
+          <button data-weather="raining" type="button" title="Raining"
+            class="weather-btn px-2 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 whitespace-nowrap">
+            <span>🌧️</span><span class="hidden sm:inline">Raining</span>
+          </button>
+          <button data-weather="thundering" type="button" title="Thundering"
+            class="weather-btn px-2 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 whitespace-nowrap">
+            <span>⛈️</span><span class="hidden sm:inline">Thundering</span>
+          </button>
+          <button data-weather="windy" type="button" title="Windy"
+            class="weather-btn px-2 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer flex items-center gap-1 whitespace-nowrap">
+            <span>🍃</span><span class="hidden sm:inline">Windy</span>
+          </button>
+        </div>
       </div>
 
-      <!-- 4:3 Room Aspect-Ratio Stage matching isometric room image -->
-      <div id="room-stage" class="relative w-full max-w-[780px] aspect-[4/3] rounded-2xl overflow-hidden bg-peachSoft/40 border border-sand/70 shadow-inner select-none">
-        <!-- 3D Isometric Bedroom Background -->
-        <img id="room-bg-img" src="" alt="Cozy 3D Isometric Bedroom Background"
-          class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" />
+      <!-- 4:3 Room Aspect-Ratio Stage -->
+      <div class="w-full flex-1 min-h-0 flex items-center justify-center">
+        <div id="room-stage" class="relative w-full max-w-[780px] max-h-full aspect-[4/3] rounded-2xl overflow-hidden bg-peachSoft/40 border border-sand/70 shadow-inner select-none">
+          <!-- 3D Isometric Bedroom Background -->
+          <img id="room-bg-img" src="" alt="Cozy 3D Isometric Bedroom Background"
+            class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" />
 
-        <!-- Fallback notice if background image path is missing locally -->
-        <div id="bg-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-cream/95 text-espressoLight border-4 border-dashed border-peach/60 m-2 rounded-2xl">
-          <svg class="w-10 h-10 text-peach mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
-          </svg>
-          <p class="font-display font-bold text-sm text-espresso mb-1">Room Background Not Found</p>
-          <p class="text-xs max-w-sm">Place <code id="bg-fallback-name" class="font-semibold text-terracottaDark bg-peachSoft/60 px-1.5 py-0.5 rounded"></code> in the same folder or update <code class="font-semibold">ROOM_CONFIG.emptyRoom</code> in the HTML.</p>
-        </div>
+          <!-- Fallback notice if background image path is missing locally -->
+          <div id="bg-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-cream/95 text-espressoLight border-4 border-dashed border-peach/60 m-2 rounded-2xl">
+            <svg class="w-9 h-9 text-peach mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+            </svg>
+            <p class="font-display font-bold text-sm text-espresso mb-1">Room Background Not Found</p>
+            <p class="text-xs max-w-sm">Place <code id="bg-fallback-name" class="font-semibold text-terracottaDark bg-peachSoft/60 px-1.5 py-0.5 rounded"></code> in the same folder or update <code class="font-semibold">ROOM_CONFIG.emptyRoom</code>.</p>
+          </div>
 
-        <!-- Guided Therapy Target Silhouettes Layer -->
-        <div id="guide-layer" class="absolute inset-0 pointer-events-none"></div>
+          <!-- Guided Therapy Target Silhouettes Layer -->
+          <div id="guide-layer" class="absolute inset-0 pointer-events-none"></div>
 
-        <!-- Placed Stickers Layer -->
-        <div id="stickers-layer" class="absolute inset-0 overflow-hidden"></div>
+          <!-- Placed Stickers Layer -->
+          <div id="stickers-layer" class="absolute inset-0 overflow-hidden"></div>
 
-        <!-- Peek Guide Overlay (Target Layout Reference Image) -->
-        <div id="peek-overlay" class="hidden absolute inset-0 z-40 bg-cream/20 pointer-events-none transition-opacity duration-300">
-          <img id="peek-img" src="" alt="Target Layout Reference"
-            class="w-full h-full object-cover opacity-55" />
-          <div class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-espresso/85 text-cream text-[11px] font-medium">
-            Target Layout Guide — Tap "Peek Guide" to hide
+          <!-- Ambient Weather Visual Layers (pointer-events: none so dragging is unobstructed) -->
+          <div id="weather-tint" class="absolute inset-0 pointer-events-none z-20 transition-colors duration-700"></div>
+          <div id="weather-sunbeam" class="absolute inset-0 pointer-events-none z-20 weather-sunbeam hidden"></div>
+          <div id="weather-lightning" class="absolute inset-0 pointer-events-none z-20 weather-lightning hidden"></div>
+          <canvas id="weather-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-30"></canvas>
+
+          <!-- Peek Guide Overlay (Target Layout Reference Image) -->
+          <div id="peek-overlay" class="hidden absolute inset-0 z-40 bg-cream/20 pointer-events-none transition-opacity duration-300">
+            <img id="peek-img" src="" alt="Target Layout Reference"
+              class="w-full h-full object-cover opacity-55" />
+            <div class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-espresso/85 text-cream text-[11px] font-medium whitespace-nowrap">
+              Target Layout Guide — Tap "Peek Guide" to hide
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- FLOATING SELECTION TOOLBAR (ISOMETRIC PERSPECTIVE ALIGNMENT) -->
+      <!-- FLOATING SELECTION TOOLBAR (Horizontal scroll on mobile + collapsible Angle Drawer) -->
       <div id="selection-toolbar"
-        class="hidden mt-3 z-30 glass-card rounded-2xl px-2.5 py-2 sm:px-3 flex flex-col items-center gap-2 shadow-lg border-sand w-full sm:w-auto max-w-full">
+        class="hidden mt-2 z-30 glass-card rounded-2xl px-2 py-1.5 sm:px-3 sm:py-2 flex flex-col items-center gap-1.5 shadow-lg border-sand w-full max-w-full shrink-0">
 
-        <!-- Row 1: Scale, Flip, Layering, Duplicate, Copy Config, Delete, Done -->
-        <div class="w-full flex flex-wrap justify-center items-center gap-1 sm:gap-1.5">
-          <button data-action="scale-down" type="button" title="Smaller" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+        <!-- Row 1: Primary quick actions (horizontally scrollable on small screens) -->
+        <div class="w-full flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar">
+          <button data-action="scale-down" type="button" title="Smaller" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
-          <span id="scale-badge" class="text-[11px] font-semibold text-espressoLight w-9 text-center tabular-nums">100%</span>
-          <button data-action="scale-up" type="button" title="Larger" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+          <span id="scale-badge" class="text-[11px] font-semibold text-espressoLight w-9 text-center tabular-nums shrink-0">100%</span>
+          <button data-action="scale-up" type="button" title="Larger" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
 
-          <div class="w-px h-4 bg-sand mx-0.5 hidden sm:block"></div>
+          <div class="w-px h-4 bg-sand mx-0.5 shrink-0"></div>
 
-          <button data-action="flip" type="button" title="Flip Horizontal (Mirror Wall)" class="min-w-[36px] min-h-[36px] px-2 rounded-xl hover:bg-oatmeal text-espresso text-[11px] font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+          <button data-action="flip" type="button" title="Flip Horizontal" class="px-2 py-1.5 rounded-xl hover:bg-oatmeal text-espresso text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer shrink-0">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/>
               <path d="M12 20v2M12 14v2M12 8v2M12 2v2"/>
@@ -368,115 +386,98 @@
             <span class="hidden sm:inline">Flip</span>
           </button>
 
-          <button data-action="forward" type="button" title="Bring Forward" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+          <button data-action="forward" type="button" title="Bring Forward" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
             </svg>
           </button>
-          <button data-action="backward" type="button" title="Send Backward" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+          <button data-action="backward" type="button" title="Send Backward" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="4" width="12" height="12" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/>
             </svg>
           </button>
-          <button data-action="duplicate" type="button" title="Duplicate" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer">
+          <button data-action="duplicate" type="button" title="Duplicate" class="p-1.5 rounded-xl hover:bg-oatmeal text-espresso transition cursor-pointer shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
           </button>
 
-          <button data-action="copy-config" type="button" title="Copy perfected position & angle for STICKERS config"
-            class="min-h-[36px] px-2.5 rounded-xl bg-oatmeal/70 hover:bg-sage/20 text-espresso hover:text-sageDark text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer border border-sand">
+          <button id="btn-toggle-angle" type="button" title="Toggle Perspective & Angle Drawer"
+            class="px-2 py-1.5 rounded-xl bg-oatmeal/80 hover:bg-peachSoft text-espresso text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer border border-sand shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+            <span>Angle</span>
+          </button>
+
+          <button data-action="copy-config" type="button" title="Copy position & angle config"
+            class="px-2 py-1.5 rounded-xl bg-oatmeal/70 hover:bg-sage/20 text-espresso hover:text-sageDark text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer border border-sand shrink-0">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
             <span class="hidden sm:inline">Copy Config</span>
           </button>
 
-          <button data-action="delete" type="button" title="Remove" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-peachSoft text-terracottaDark transition cursor-pointer">
+          <button data-action="delete" type="button" title="Remove" class="p-1.5 rounded-xl hover:bg-peachSoft text-terracottaDark transition cursor-pointer shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
           </button>
-
-          <button data-action="done" type="button" title="Deselect sticker"
-            class="min-h-[36px] px-3 rounded-xl bg-sage hover:bg-sageDark text-white text-[11px] font-semibold transition cursor-pointer shadow-sm">
-            Done
-          </button>
         </div>
 
-        <!-- Row 2: Isometric Plane Presets & Fine-Tune Perspective Sliders -->
-        <div class="w-full border-t border-sand/70 pt-2 flex flex-col items-center gap-2">
+        <!-- Row 2: Collapsible Angle & Perspective Drawer -->
+        <div id="angle-drawer" class="hidden w-full border-t border-sand/70 pt-2 flex flex-wrap justify-center items-center gap-x-2.5 gap-y-1.5">
           <!-- Quick Plane Presets -->
-          <div class="flex flex-wrap justify-center items-center gap-1 bg-oatmeal/80 p-0.5 rounded-xl border border-sand">
-            <button data-preset="normal" type="button" title="Reset to default orientation"
-              class="preset-btn min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
-              Normal
-            </button>
-            <button data-preset="left-wall" type="button" title="Align with Left Wall plane"
-              class="preset-btn min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
-              Left Wall
-            </button>
-            <button data-preset="right-wall" type="button" title="Align with Right Wall plane"
-              class="preset-btn min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
-              Right Wall
-            </button>
-            <button data-preset="floor" type="button" title="Align flat with Floor plane"
-              class="preset-btn min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">
-              Floor
-            </button>
+          <div class="flex items-center gap-1 bg-oatmeal/80 p-0.5 rounded-xl border border-sand">
+            <button data-preset="normal" type="button" class="preset-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">Normal</button>
+            <button data-preset="left-wall" type="button" class="preset-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">Left Wall</button>
+            <button data-preset="right-wall" type="button" class="preset-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">Right Wall</button>
+            <button data-preset="floor" type="button" class="preset-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer text-espressoLight hover:text-espresso">Floor</button>
           </div>
 
-          <!-- Fine-Tune Sliders (Clean stacked grid on mobile, inline row on desktop) -->
-          <div class="w-full grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-center items-center gap-2 sm:gap-x-3 sm:gap-y-1.5">
-            <label class="flex items-center gap-2 text-[11px] font-semibold text-espressoLight">
-              <span class="w-12 sm:w-auto shrink-0">Slant Y</span>
-              <input id="skewy-slider" type="range" min="-35" max="35" value="0"
-                class="cozy-slider flex-1 sm:flex-none sm:w-20 cursor-pointer" />
-              <span id="skewy-badge" class="w-8 text-right text-espresso tabular-nums shrink-0">0°</span>
+          <!-- Fine-Tune Sliders -->
+          <div class="flex flex-wrap justify-center items-center gap-x-3 gap-y-1">
+            <label class="flex items-center gap-1.5 text-[11px] font-semibold text-espressoLight">
+              <span>Slant Y</span>
+              <input id="skewy-slider" type="range" min="-35" max="35" value="0" class="w-16 sm:w-20 accent-[#DC8567] cursor-pointer" />
+              <span id="skewy-badge" class="w-7 text-right text-espresso tabular-nums">0°</span>
             </label>
-
-            <label class="flex items-center gap-2 text-[11px] font-semibold text-espressoLight">
-              <span class="w-12 sm:w-auto shrink-0">Slant X</span>
-              <input id="skewx-slider" type="range" min="-35" max="35" value="0"
-                class="cozy-slider flex-1 sm:flex-none sm:w-20 cursor-pointer" />
-              <span id="skewx-badge" class="w-8 text-right text-espresso tabular-nums shrink-0">0°</span>
+            <label class="flex items-center gap-1.5 text-[11px] font-semibold text-espressoLight">
+              <span>Slant X</span>
+              <input id="skewx-slider" type="range" min="-35" max="35" value="0" class="w-16 sm:w-20 accent-[#DC8567] cursor-pointer" />
+              <span id="skewx-badge" class="w-7 text-right text-espresso tabular-nums">0°</span>
             </label>
-
-            <label class="flex items-center gap-2 text-[11px] font-semibold text-espressoLight">
-              <span class="w-12 sm:w-auto shrink-0">Tilt</span>
-              <input id="rotate-slider" type="range" min="-30" max="30" value="0"
-                class="cozy-slider is-sage flex-1 sm:flex-none sm:w-16 cursor-pointer" />
-              <span id="rotate-badge" class="w-8 text-right text-espresso tabular-nums shrink-0">0°</span>
+            <label class="flex items-center gap-1.5 text-[11px] font-semibold text-espressoLight">
+              <span>Tilt</span>
+              <input id="rotate-slider" type="range" min="-30" max="30" value="0" class="w-14 sm:w-16 accent-[#86A596] cursor-pointer" />
+              <span id="rotate-badge" class="w-7 text-right text-espresso tabular-nums">0°</span>
             </label>
-
-            <button data-action="reset-angle" type="button" title="Reset Slant & Tilt to 0°"
-              class="min-h-[34px] px-2.5 py-1 rounded-lg bg-oatmeal hover:bg-peachSoft text-[11px] font-semibold text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
-              Reset Angle
+            <button data-action="reset-angle" type="button" class="px-2 py-1 rounded-lg bg-oatmeal hover:bg-peachSoft text-[11px] font-semibold text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
+              Reset
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STICKER TRAY (Horizontal swipe strip on mobile, 2-col vertical sidebar on desktop) -->
-    <aside class="w-full lg:w-72 xl:w-80 glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col lg:max-h-[calc(100vh-110px)]">
-      <div class="flex items-center justify-between mb-2 sm:mb-3 px-1">
+    <!-- STICKER TRAY (Horizontal swipe strip on mobile, 2-col sidebar on desktop) -->
+    <aside class="w-full lg:w-72 xl:w-80 glass-card rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col shrink-0 lg:max-h-[calc(100vh-110px)]">
+      <div class="flex items-center justify-between mb-1.5 sm:mb-3 px-1">
         <div>
-          <h2 class="font-display font-bold text-sm sm:text-base text-espresso">Furniture Tray</h2>
-          <p class="text-[11px] text-espressoLight lg:hidden">Tap to place or drag up into room</p>
-          <p class="text-[11px] text-espressoLight hidden lg:block">Drag onto the glowing outlines</p>
+          <h2 class="font-display font-bold text-sm sm:text-base text-espresso leading-tight">Furniture Tray</h2>
+          <p class="text-[10px] sm:text-[11px] text-espressoLight">Tap or drag stickers into the room</p>
         </div>
-        <span id="sticker-count-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-oatmeal text-espressoLight border border-sand">10</span>
+        <span id="sticker-count-badge" class="text-[11px] font-semibold px-2.5 py-0.5 sm:py-1 rounded-full bg-oatmeal text-espressoLight border border-sand">15</span>
       </div>
 
-      <div id="sticker-tray" class="cozy-scroll flex flex-nowrap overflow-x-auto gap-2.5 pb-1.5 snap-x snap-mandatory lg:grid lg:grid-cols-2 lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1 lg:pb-1">
+      <div id="sticker-tray" class="cozy-scroll flex flex-nowrap overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto lg:grid lg:grid-cols-2 gap-2 sm:gap-2.5 pb-1 pr-1">
         <!-- Populated by JS -->
       </div>
     </aside>
   </main>
 
   <!-- Drag Ghost -->
-  <div id="drag-ghost" class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center"></div>
+  <div id="drag-ghost" class="w-20 h-20 sm:w-28 sm:h-28 flex items-center justify-center"></div>
 
   <!-- Reset Confirmation Modal -->
   <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-espresso/30 backdrop-blur-sm flex items-center justify-center p-4">
@@ -490,45 +491,9 @@
     </div>
   </div>
 
-  <!-- Snapshot Preview Modal (Fallback for local file:// SecurityError) -->
-  <div id="snapshot-modal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card bg-cream rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border-sand flex flex-col gap-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="font-display font-bold text-lg text-espresso">Unlock 1-Click PNG Download</h3>
-          <p class="text-xs sm:text-sm text-espressoLight mt-1">
-            Your browser marks local <code class="bg-oatmeal px-1 py-0.5 rounded text-espresso">file://</code> images as restricted when exporting to PNG. Select the images from your room folder once to unlock instant 1-click downloads for this session—or run this page with <strong>VS Code Live Server</strong> to skip this step completely.
-          </p>
-        </div>
-        <button id="snapshot-close" type="button" title="Close"
-          class="px-3 py-1.5 rounded-xl bg-oatmeal hover:bg-peachSoft text-espresso hover:text-terracottaDark text-xs font-semibold transition cursor-pointer shrink-0 border border-sand">
-          Close
-        </button>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
-        <input id="unlock-files-input" type="file" accept="image/*" multiple class="hidden" />
-        <button id="btn-unlock-download" type="button"
-          class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sage hover:bg-sageDark text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
-          <span>Select Your Room Images to Download PNG</span>
-        </button>
-        <span class="text-[11px] text-espressoLight">Tip: Press <strong>Ctrl+A</strong> / <strong>Cmd+A</strong> inside your room folder to select them all at once.</span>
-      </div>
-
-      <div id="snapshot-canvas-holder" class="w-full max-h-[58vh] overflow-auto flex items-center justify-center rounded-2xl bg-oatmeal/50 border border-sand/70 p-2">
-        <!-- Rendered live <canvas> injected here -->
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
-    <div class="bg-espresso/95 text-cream px-4 py-2.5 rounded-2xl text-sm font-medium shadow-xl flex items-center gap-2">
+  <div id="toast" class="fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-espresso/95 text-cream px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2">
       <span class="w-2 h-2 rounded-full bg-sage"></span>
       <span id="toast-message">Saved!</span>
     </div>
@@ -536,10 +501,7 @@
 
   <script>
     /* =========================================================================
-     * EDIT ALL IMAGES HERE (ROOM BACKGROUNDS & STICKER ASSETS)
-     * -------------------------------------------------------------------------
-     * Update `emptyRoom`, `referenceRoom`, and each sticker's `src` directly
-     * in this block. Paths can be relative filenames in the same folder or URLs.
+     * EDIT ALL IMAGES HERE (ROOM BACKGROUNDS & 15 STICKER ASSETS)
      * ========================================================================= */
     const ROOM_CONFIG = {
       emptyRoom: 'empty_room.jpeg',
@@ -547,17 +509,30 @@
     };
 
     const STICKERS = [
-      { id: 'wardrobe',     name: 'Wardrobe',     src: 'wardrobe.png',     defaultX: 51, defaultY: 45, defaultScale: 19, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 2 },
-      { id: 'bed',          name: 'Bed',          src: 'bed.png',          defaultX: 61, defaultY: 60, defaultScale: 31, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 5 },
-      { id: 'pillow',       name: 'Pillow',       src: 'pillow.png',       defaultX: 64, defaultY: 54, defaultScale: 9,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 6 },
-      { id: 'lamp',         name: 'Lamp',         src: 'lamp.png',         defaultX: 56, defaultY: 46, defaultScale: 8,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 4 },
-      { id: 'night-stand',  name: 'Night Stand',  src: 'light-stand.png',  defaultX: 56, defaultY: 52, defaultScale: 12, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 3 },
-      { id: 'slippers',     name: 'Slippers',     src: 'slippers.png',     defaultX: 67, defaultY: 71, defaultScale: 9,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 8 },
-      { id: 'couch',        name: 'Couch',        src: 'couch.png',        defaultX: 41, defaultY: 72, defaultScale: 23, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 7 },
-      { id: 'chair',        name: 'Chair',        src: 'chair.png',        defaultX: 44, defaultY: 61, defaultScale: 12, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 5 },
-      { id: 'writing-desk', name: 'Writing Desk', src: 'writing-desk.png', defaultX: 38, defaultY: 56, defaultScale: 20, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 4 },
-      { id: 'stool',        name: 'Stool',        src: 'stool.png',        defaultX: 51, defaultY: 79, defaultScale: 9,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 8 }
+      { id: 'wardrobe',       name: 'Wardrobe',      src: 'wardrobe.png',       defaultX: 51, defaultY: 45, defaultScale: 19, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 2 },
+      { id: 'bed',            name: 'Bed',           src: 'bed.png',            defaultX: 61, defaultY: 60, defaultScale: 31, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 5 },
+      { id: 'pillow',         name: 'Pillow',        src: 'pillow.png',         defaultX: 64, defaultY: 54, defaultScale: 9,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 6 },
+      { id: 'lamp',           name: 'Lamp',          src: 'lamp.png',           defaultX: 56, defaultY: 46, defaultScale: 8,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 4 },
+      { id: 'night-stand',    name: 'Night Stand',   src: 'light-stand.png',    defaultX: 56, defaultY: 52, defaultScale: 12, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 3 },
+      { id: 'slippers',       name: 'Slippers',      src: 'slippers.png',       defaultX: 67, defaultY: 71, defaultScale: 9,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 8 },
+      { id: 'couch',          name: 'Couch',         src: 'couch.png',          defaultX: 41, defaultY: 72, defaultScale: 23, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 7 },
+      { id: 'chair',          name: 'Chair',         src: 'chair.png',          defaultX: 44, defaultY: 61, defaultScale: 12, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 5 },
+      { id: 'writing-desk',   name: 'Writing Desk',  src: 'writing-desk.png',   defaultX: 38, defaultY: 56, defaultScale: 20, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 4 },
+      { id: 'stool',          name: 'Stool',         src: 'stool.png',          defaultX: 51, defaultY: 79, defaultScale: 9,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 8 },
+      // 5 New Stickers
+      { id: 'rug-round',      name: 'Round Rug',     src: 'rug-round.png',      defaultX: 48, defaultY: 69, defaultScale: 28, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 1 },
+      { id: 'plant-monstera', name: 'Monstera',      src: 'plant-monstera.png', defaultX: 29, defaultY: 57, defaultScale: 13, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 4 },
+      { id: 'plant-hanging',  name: 'Hanging Plant', src: 'plant-hanging.png',  defaultX: 26, defaultY: 32, defaultScale: 12, flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 5 },
+      { id: 'books-stack',    name: 'Books Stack',   src: 'books-stack.png',    defaultX: 39, defaultY: 50, defaultScale: 8,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 6 },
+      { id: 'mug-tea',        name: 'Tea Mug',       src: 'mug-tea.png',        defaultX: 56, defaultY: 46, defaultScale: 6,  flip: false, defaultSkewX: 0, defaultSkewY: 0, defaultRotate: 0, zIndex: 7 }
     ];
+
+    const WEATHERS = {
+      sunshine:   { label: 'Sunshine',   icon: '☀️', tint: 'rgba(255, 232, 180, 0.12)' },
+      raining:    { label: 'Raining',    icon: '🌧️', tint: 'rgba(120, 152, 178, 0.22)' },
+      thundering: { label: 'Thundering', icon: '⛈️', tint: 'rgba(58, 72, 92, 0.34)' },
+      windy:      { label: 'Windy',      icon: '🍃', tint: 'rgba(218, 236, 224, 0.18)' }
+    };
 
     /* =========================================================================
      * 1. SAFE NUMBER & TRANSFORM HELPERS
@@ -586,7 +561,6 @@
       };
     }
 
-    // Single source of truth for CSS isometric perspective transforms
     function buildTransform(item, includeTranslate = true) {
       const sx = safeNum(item.skewX, 0);
       const sy = safeNum(item.skewY, 0);
@@ -597,11 +571,15 @@
     }
 
     /* =========================================================================
-     * 2. PROCEDURAL WEB AUDIO (Peel, Soft Pop, Celebratory Wind Chime Chord)
+     * 2. PROCEDURAL WEB AUDIO (UI SFX + AMBIENT WEATHER SYNTHESIS)
      * ========================================================================= */
     const SoundFX = {
       ctx: null,
       enabled: true,
+      ambientSource: null,
+      ambientGain: null,
+      thunderTimer: null,
+
       init() {
         try {
           if (!this.ctx) {
@@ -609,12 +587,105 @@
             if (AC) this.ctx = new AC();
           }
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-        } catch (e) { /* ignore audio init errors */ }
+        } catch (e) { /* ignore */ }
       },
-      playPeel() {
-        if (!this.enabled) return;
+
+      stopAmbient() {
+        if (this.thunderTimer) {
+          clearInterval(this.thunderTimer);
+          this.thunderTimer = null;
+        }
+        if (this.ambientSource) {
+          try { this.ambientSource.stop(); } catch (e) { /* ignore */ }
+          this.ambientSource.disconnect();
+          this.ambientSource = null;
+        }
+        if (this.ambientGain) {
+          this.ambientGain.disconnect();
+          this.ambientGain = null;
+        }
+      },
+
+      createPinkNoiseBuffer(ctx) {
+        const bufferSize = ctx.sampleRate * 2;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const out = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          b6 = white * 0.115926;
+        }
+        return buffer;
+      },
+
+      playThunderRumble() {
+        if (!this.enabled || !this.ctx || state.weather !== 'thundering') return;
+        const now = this.ctx.currentTime;
+        const buf = this.createPinkNoiseBuffer(this.ctx);
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(140, now);
+        filter.frequency.exponentialRampToValueAtTime(55, now + 2.4);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.6);
+        src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+        src.start(now); src.stop(now + 2.7);
+      },
+
+      updateAmbient(weather) {
+        this.stopAmbient();
+        if (!this.enabled || weather === 'sunshine') return;
         this.init();
         if (!this.ctx) return;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createPinkNoiseBuffer(this.ctx);
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        if (weather === 'raining' || weather === 'thundering') {
+          filter.type = 'bandpass';
+          filter.frequency.value = weather === 'thundering' ? 700 : 950;
+          filter.Q.value = 0.6;
+          gain.gain.value = weather === 'thundering' ? 0.32 : 0.22;
+        } else if (weather === 'windy') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 420;
+          filter.Q.value = 2.2;
+          gain.gain.value = 0.20;
+        }
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start();
+        this.ambientSource = src;
+        this.ambientGain = gain;
+
+        if (weather === 'thundering') {
+          this.playThunderRumble();
+          this.thunderTimer = setInterval(() => {
+            if (Math.random() > 0.35) this.playThunderRumble();
+          }, 6800);
+        }
+      },
+
+      playPeel() {
+        if (!this.enabled) return;
+        this.init(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -629,8 +700,7 @@
       },
       playPop() {
         if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
+        this.init(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -646,8 +716,7 @@
       },
       playChime() {
         if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
+        this.init(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((freq, i) => {
           const osc = this.ctx.createOscillator();
@@ -663,8 +732,7 @@
       },
       playClick() {
         if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
+        this.init(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -678,8 +746,7 @@
       },
       playRemove() {
         if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
+        this.init(); if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -693,7 +760,6 @@
       }
     };
 
-    // Fallback SVG placeholder showing the sticker name and expected filename
     function createFallbackSVG(label, filename) {
       const safeName = String(label || 'Sticker').replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const safeFile = String(filename || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -707,11 +773,12 @@
     }
 
     /* =========================================================================
-     * 3. STATE & LOCALSTORAGE (WITH SAFE NORMALIZATION)
+     * 3. STATE & LOCALSTORAGE (v3 defaults to Free Decorate)
      * ========================================================================= */
-    const STORAGE_KEY = 'onlineStickerTherapy_v2';
+    const STORAGE_KEY = 'onlineStickerTherapy_v3';
     const state = {
-      mode: 'guided',
+      mode: 'free',
+      weather: 'sunshine',
       placed: [],
       selectedUid: null,
       nextZ: 20,
@@ -726,12 +793,11 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           mode: state.mode,
+          weather: state.weather,
           placed: state.placed,
           nextZ: state.nextZ
         }));
-      } catch (e) {
-        console.warn('Storage save skipped:', e);
-      }
+      } catch (e) { /* ignore */ }
     }
 
     function loadState() {
@@ -742,21 +808,20 @@
         if (parsed && (parsed.mode === 'guided' || parsed.mode === 'free')) {
           state.mode = parsed.mode;
         }
+        if (parsed && WEATHERS[parsed.weather]) {
+          state.weather = parsed.weather;
+        }
         if (parsed && Array.isArray(parsed.placed)) {
-          state.placed = parsed.placed
-            .map(normalizeStickerItem)
-            .filter(Boolean);
+          state.placed = parsed.placed.map(normalizeStickerItem).filter(Boolean);
         }
         if (parsed && Number.isFinite(Number(parsed.nextZ))) {
           state.nextZ = Math.max(20, Math.round(Number(parsed.nextZ)));
         }
-      } catch (e) {
-        console.warn('Storage load failed, starting fresh:', e);
-      }
+      } catch (e) { /* ignore */ }
     }
 
     /* =========================================================================
-     * 4. DOM REFERENCES & HELPERS
+     * 4. DOM REFERENCES
      * ========================================================================= */
     const roomStage = document.getElementById('room-stage');
     const roomBgImg = document.getElementById('room-bg-img');
@@ -767,6 +832,8 @@
     const stickersLayer = document.getElementById('stickers-layer');
     const stickerTray = document.getElementById('sticker-tray');
     const selectionToolbar = document.getElementById('selection-toolbar');
+    const angleDrawer = document.getElementById('angle-drawer');
+    const btnToggleAngle = document.getElementById('btn-toggle-angle');
     const scaleBadge = document.getElementById('scale-badge');
     const skewXSlider = document.getElementById('skewx-slider');
     const skewXBadge = document.getElementById('skewx-badge');
@@ -777,6 +844,13 @@
     const dragGhost = document.getElementById('drag-ghost');
     const peekOverlay = document.getElementById('peek-overlay');
     const progressText = document.getElementById('progress-text');
+    const progressDot = document.getElementById('progress-dot');
+
+    const weatherTint = document.getElementById('weather-tint');
+    const weatherSunbeam = document.getElementById('weather-sunbeam');
+    const weatherLightning = document.getElementById('weather-lightning');
+    const weatherCanvas = document.getElementById('weather-canvas');
+    const wCtx = weatherCanvas.getContext('2d');
 
     let toastTimer = null;
     function showToast(msg) {
@@ -789,38 +863,24 @@
       toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-3'), 2600);
     }
 
-    // Safe clipboard copy with navigator.clipboard + hidden textarea fallback
     async function copyTextSafely(text) {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (e) {
-          // Fall through to execCommand fallback (e.g., file:// or iframe)
-        }
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fallback */ }
       }
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.top = '-9999px';
-      ta.style.left = '-9999px';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      ta.setSelectionRange(0, text.length);
       let ok = false;
-      try {
-        ok = document.execCommand('copy');
-      } catch (e) {
-        ok = false;
-      } finally {
-        ta.remove();
-      }
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
       return ok;
     }
 
-    // Spawn celebratory sparkles inside the room stage
     function spawnSparkles(xPct, yPct, count = 12) {
       const colors = ['#F4B8A1', '#FFD97D', '#86A596', '#FFFFFF'];
       for (let i = 0; i < count; i++) {
@@ -840,7 +900,164 @@
     }
 
     /* =========================================================================
-     * 5. RENDERING (BACKGROUND, GUIDED SILHOUETTES, TRAY, PLACED STICKERS)
+     * 5. AMBIENT WEATHER CANVAS ENGINE
+     * ========================================================================= */
+    let weatherParticles = [];
+    let weatherRafId = null;
+
+    function resizeWeatherCanvas() {
+      const rect = roomStage.getBoundingClientRect();
+      weatherCanvas.width = Math.max(1, Math.floor(rect.width));
+      weatherCanvas.height = Math.max(1, Math.floor(rect.height));
+    }
+
+    function seedWeatherParticles() {
+      const w = weatherCanvas.width || 640;
+      const h = weatherCanvas.height || 480;
+      weatherParticles = [];
+
+      if (state.weather === 'sunshine') {
+        for (let i = 0; i < 24; i++) {
+          weatherParticles.push({
+            x: Math.random() * w * 0.75,
+            y: Math.random() * h * 0.75,
+            r: 1.5 + Math.random() * 2.5,
+            vx: 0.12 + Math.random() * 0.18,
+            vy: -0.08 + Math.random() * 0.22,
+            alpha: 0.25 + Math.random() * 0.45
+          });
+        }
+      } else if (state.weather === 'raining' || state.weather === 'thundering') {
+        const count = state.weather === 'thundering' ? 95 : 55;
+        for (let i = 0; i < count; i++) {
+          weatherParticles.push({
+            x: Math.random() * w * 1.2,
+            y: Math.random() * h,
+            len: state.weather === 'thundering' ? 18 + Math.random() * 14 : 12 + Math.random() * 10,
+            speed: state.weather === 'thundering' ? 8 + Math.random() * 4 : 5.5 + Math.random() * 3,
+            alpha: 0.25 + Math.random() * 0.35
+          });
+        }
+      } else if (state.weather === 'windy') {
+        const leafColors = ['#F4B8A1', '#A8C3B4', '#FCE1C8', '#E8DDD0'];
+        for (let i = 0; i < 16; i++) {
+          weatherParticles.push({
+            type: i < 5 ? 'streak' : 'leaf',
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: i < 5 ? 4.5 + Math.random() * 2 : 1.6 + Math.random() * 1.6,
+            vy: Math.sin(Math.random() * Math.PI) * 0.5,
+            phase: Math.random() * Math.PI * 2,
+            size: i < 5 ? 45 + Math.random() * 55 : 4 + Math.random() * 4,
+            color: leafColors[i % leafColors.length]
+          });
+        }
+      }
+    }
+
+    function animateWeather() {
+      const w = weatherCanvas.width;
+      const h = weatherCanvas.height;
+      wCtx.clearRect(0, 0, w, h);
+
+      if (state.weather === 'sunshine') {
+        weatherParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x > w || p.y < 0 || p.y > h) {
+            p.x = Math.random() * w * 0.4;
+            p.y = Math.random() * h * 0.65;
+          }
+          wCtx.beginPath();
+          wCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          wCtx.fillStyle = `rgba(255, 244, 200, ${p.alpha})`;
+          wCtx.fill();
+        });
+      } else if (state.weather === 'raining' || state.weather === 'thundering') {
+        wCtx.lineWidth = state.weather === 'thundering' ? 1.6 : 1.2;
+        wCtx.lineCap = 'round';
+        weatherParticles.forEach(p => {
+          p.x -= p.speed * 0.35;
+          p.y += p.speed;
+          if (p.y > h + 20 || p.x < -20) {
+            p.y = -20;
+            p.x = Math.random() * w * 1.3;
+          }
+          wCtx.strokeStyle = state.weather === 'thundering'
+            ? `rgba(215, 230, 248, ${p.alpha})`
+            : `rgba(225, 240, 252, ${p.alpha})`;
+          wCtx.beginPath();
+          wCtx.moveTo(p.x, p.y);
+          wCtx.lineTo(p.x - p.len * 0.35, p.y + p.len);
+          wCtx.stroke();
+        });
+      } else if (state.weather === 'windy') {
+        const t = performance.now() * 0.002;
+        weatherParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += Math.sin(t + p.phase) * 0.7;
+          if (p.x > w + 60) {
+            p.x = -60;
+            p.y = Math.random() * h;
+          }
+          if (p.type === 'streak') {
+            wCtx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+            wCtx.lineWidth = 1.4;
+            wCtx.beginPath();
+            wCtx.moveTo(p.x, p.y);
+            wCtx.quadraticCurveTo(p.x + p.size * 0.5, p.y - 6, p.x + p.size, p.y);
+            wCtx.stroke();
+          } else {
+            wCtx.save();
+            wCtx.translate(p.x, p.y);
+            wCtx.rotate(t + p.phase);
+            wCtx.fillStyle = p.color;
+            wCtx.beginPath();
+            wCtx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+            wCtx.fill();
+            wCtx.restore();
+          }
+        });
+      }
+
+      weatherRafId = requestAnimationFrame(animateWeather);
+    }
+
+    function applyWeather(weatherKey, playAudio = false) {
+      if (!WEATHERS[weatherKey]) weatherKey = 'sunshine';
+      state.weather = weatherKey;
+
+      weatherTint.style.backgroundColor = WEATHERS[weatherKey].tint;
+      weatherSunbeam.classList.toggle('hidden', weatherKey !== 'sunshine');
+      weatherLightning.classList.toggle('hidden', weatherKey !== 'thundering');
+
+      document.querySelectorAll('.weather-btn').forEach(btn => {
+        const active = btn.dataset.weather === weatherKey;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-espresso', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-espressoLight', !active);
+      });
+
+      resizeWeatherCanvas();
+      seedWeatherParticles();
+      if (playAudio) SoundFX.updateAmbient(weatherKey);
+      saveState();
+    }
+
+    document.getElementById('weather-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-weather]');
+      if (!btn) return;
+      SoundFX.playClick();
+      applyWeather(btn.dataset.weather, true);
+    });
+
+    window.addEventListener('resize', () => {
+      resizeWeatherCanvas();
+    });
+
+    /* =========================================================================
+     * 6. RENDERING (BACKGROUND, GUIDED SILHOUETTES, TRAY, PLACED STICKERS)
      * ========================================================================= */
     function renderBackground() {
       bgFallback.classList.add('hidden');
@@ -896,16 +1113,16 @@
       STICKERS.forEach(def => {
         const isDone = state.mode === 'guided' && snappedIds.has(def.id);
         const card = document.createElement('div');
-        card.className = `tray-item w-20 shrink-0 snap-start lg:w-auto bg-cream/95 hover:bg-white border border-sand rounded-2xl p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing relative ${isDone ? 'is-completed' : ''}`;
+        card.className = `tray-item shrink-0 w-[74px] sm:w-[82px] lg:w-auto bg-cream/95 hover:bg-white border border-sand rounded-2xl p-1.5 sm:p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing relative ${isDone ? 'is-completed' : ''}`;
         if (isDone) {
           const check = document.createElement('span');
-          check.className = 'absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-sage text-white text-[10px] flex items-center justify-center font-bold';
+          check.className = 'absolute top-1 right-1 w-4 h-4 rounded-full bg-sage text-white text-[10px] flex items-center justify-center font-bold';
           check.textContent = '✓';
           card.appendChild(check);
         }
 
         const wrap = document.createElement('div');
-        wrap.className = 'w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center pointer-events-none';
+        wrap.className = 'w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center pointer-events-none';
         const img = document.createElement('img');
         img.src = def.src;
         img.alt = def.name;
@@ -916,7 +1133,7 @@
         wrap.appendChild(img);
 
         const label = document.createElement('span');
-        label.className = 'text-[11px] font-medium text-espressoLight truncate w-full text-center pointer-events-none';
+        label.className = 'text-[10px] sm:text-[11px] font-medium text-espressoLight truncate w-full text-center pointer-events-none';
         label.textContent = def.name;
 
         card.appendChild(wrap);
@@ -984,6 +1201,7 @@
     function updateProgressAndToolbar() {
       const snappedCount = new Set(state.placed.filter(p => p.snapped).map(p => p.stickerId)).size;
       if (state.mode === 'guided') {
+        progressDot.className = 'w-2 h-2 rounded-full bg-terracotta';
         progressText.textContent = `Guided Therapy: ${snappedCount} / ${STICKERS.length} placed`;
         if (snappedCount === STICKERS.length && !state.celebrated) {
           state.celebrated = true;
@@ -992,6 +1210,7 @@
           showToast('Room complete! Take a deep breath and enjoy your cozy space.');
         }
       } else {
+        progressDot.className = 'w-2 h-2 rounded-full bg-sage';
         progressText.textContent = `Free Decorate: ${state.placed.length} stickers`;
       }
 
@@ -1023,22 +1242,19 @@
     }
 
     /* =========================================================================
-     * 6. POINTER EVENTS DRAG & DROP + MAGNETIC SNAP
+     * 7. POINTER EVENTS DRAG & DROP + MAGNETIC SNAP
      * ========================================================================= */
     function checkMagneticSnap(def, xPct, yPct) {
       if (state.mode !== 'guided' || !def) return false;
-      const dist = Math.hypot(xPct - def.defaultX, yPct - def.defaultY);
-      return dist < 10.5;
+      return Math.hypot(xPct - def.defaultX, yPct - def.defaultY) < 10.5;
     }
 
     function handleTrayPointerDown(e, def) {
-      const isTouch = e.pointerType === 'touch';
-      // Keep native horizontal scroll working on touch trays
-      if (!isTouch) e.preventDefault();
-
+      e.preventDefault();
+      SoundFX.playPeel();
       const startX = e.clientX;
       const startY = e.clientY;
-      let mode = 'pending'; // 'pending' | 'drag' | 'scroll'
+      let moved = false;
 
       const ghostImg = document.createElement('img');
       ghostImg.src = def.src;
@@ -1048,20 +1264,11 @@
       dragGhost.appendChild(ghostImg);
 
       const onMove = (ev) => {
-        if (mode === 'scroll') return;
-        const dx = ev.clientX - startX;
-        const dy = ev.clientY - startY;
-        if (mode === 'pending' && Math.hypot(dx, dy) > 8) {
-          // On touch screens, horizontal swipes scroll the tray instead of peeling
-          if (isTouch && Math.abs(dx) > Math.abs(dy)) {
-            mode = 'scroll';
-            return;
-          }
-          mode = 'drag';
-          SoundFX.playPeel();
+        if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 7) {
+          moved = true;
           dragGhost.style.display = 'flex';
         }
-        if (mode === 'drag') {
+        if (moved) {
           dragGhost.style.left = `${ev.clientX}px`;
           dragGhost.style.top = `${ev.clientY}px`;
           const rect = roomStage.getBoundingClientRect();
@@ -1077,21 +1284,13 @@
       const onUp = (ev) => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', onUp);
         dragGhost.style.display = 'none';
         guideLayer.querySelectorAll('.is-near').forEach(el => el.classList.remove('is-near'));
 
-        if (mode === 'scroll') return;
-
         const rect = roomStage.getBoundingClientRect();
-        if (mode === 'pending') {
-          // Simple tap places the sticker cleanly and selects it for quick adjustment
-          const tx = state.mode === 'guided' ? def.defaultX : (50 + (Math.random() - 0.5) * 6);
-          const ty = state.mode === 'guided' ? def.defaultY : (56 + (Math.random() - 0.5) * 6);
-          SoundFX.playPeel();
-          addSticker(def.id, tx, ty);
+        if (!moved) {
+          addSticker(def.id, 50 + (Math.random() - 0.5) * 8, 56 + (Math.random() - 0.5) * 8);
         } else if (
-          mode === 'drag' &&
           rect.width > 0 && rect.height > 0 &&
           ev.clientX >= rect.left && ev.clientX <= rect.right &&
           ev.clientY >= rect.top && ev.clientY <= rect.bottom
@@ -1104,7 +1303,6 @@
 
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', onUp);
     }
 
     function addSticker(stickerId, xPct, yPct) {
@@ -1209,23 +1407,26 @@
     });
 
     /* =========================================================================
-     * 7. SELECTION TOOLBAR & TOP BAR CONTROLS
+     * 8. TOOLBAR, ANGLE DRAWER, MODE TOGGLE & POSTCARD EXPORT
      * ========================================================================= */
+    btnToggleAngle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      angleDrawer.classList.toggle('hidden');
+      btnToggleAngle.classList.toggle('bg-peachSoft');
+      btnToggleAngle.classList.toggle('text-terracottaDark');
+      SoundFX.playClick();
+    });
+
     selectionToolbar.addEventListener('click', async (e) => {
       const presetBtn = e.target.closest('button[data-preset]');
       if (presetBtn && state.selectedUid) {
         const item = state.placed.find(p => p.uid === state.selectedUid);
         if (!item) return;
         const preset = presetBtn.dataset.preset;
-        if (preset === 'normal') {
-          item.skewX = 0; item.skewY = 0; item.rotate = 0;
-        } else if (preset === 'left-wall') {
-          item.flipX = false; item.skewX = 0; item.skewY = -12; item.rotate = 0;
-        } else if (preset === 'right-wall') {
-          item.flipX = true; item.skewX = 0; item.skewY = 12; item.rotate = 0;
-        } else if (preset === 'floor') {
-          item.skewX = -20; item.skewY = 10; item.rotate = 0;
-        }
+        if (preset === 'normal') { item.skewX = 0; item.skewY = 0; item.rotate = 0; }
+        else if (preset === 'left-wall') { item.flipX = false; item.skewX = 0; item.skewY = -12; item.rotate = 0; }
+        else if (preset === 'right-wall') { item.flipX = true; item.skewX = 0; item.skewY = 12; item.rotate = 0; }
+        else if (preset === 'floor') { item.skewX = -20; item.skewY = 10; item.rotate = 0; }
         SoundFX.playClick();
         saveState();
         renderPlacedStickers();
@@ -1250,16 +1451,14 @@
         item.flipX = !item.flipX;
         SoundFX.playClick();
       } else if (action === 'reset-angle') {
-        item.skewX = 0;
-        item.skewY = 0;
-        item.rotate = 0;
+        item.skewX = 0; item.skewY = 0; item.rotate = 0;
         SoundFX.playClick();
       } else if (action === 'copy-config' && def) {
         const finalScale = Math.round((def.defaultScale || 14) * safeNum(item.scale, 1));
         const snippet = `{ defaultX: ${Math.round(safeNum(item.xPct, def.defaultX))}, defaultY: ${Math.round(safeNum(item.yPct, def.defaultY))}, defaultScale: ${finalScale}, flip: ${Boolean(item.flipX)}, defaultSkewX: ${safeNum(item.skewX, 0)}, defaultSkewY: ${safeNum(item.skewY, 0)}, defaultRotate: ${safeNum(item.rotate, 0)} }`;
         const ok = await copyTextSafely(snippet);
         SoundFX.playPop();
-        showToast(ok ? `Copied ${def.name} config to clipboard!` : 'Could not copy config.');
+        showToast(ok ? `Copied ${def.name} config!` : 'Could not copy config.');
         return;
       } else if (action === 'forward') {
         item.zIndex = ++state.nextZ;
@@ -1283,10 +1482,6 @@
         state.placed.splice(idx, 1);
         state.selectedUid = null;
         SoundFX.playRemove();
-      } else if (action === 'done') {
-        selectSticker(null);
-        SoundFX.playClick();
-        return;
       }
       saveState();
       renderGuides();
@@ -1312,16 +1507,16 @@
     bindPerspectiveSlider(skewXSlider, skewXBadge, 'skewX');
     bindPerspectiveSlider(rotateSlider, rotateBadge, 'rotate');
 
-    // Mode Toggle
-    const btnGuided = document.getElementById('mode-guided');
+    // Mode Toggle (Free Decorate FIRST, Guided Therapy SECOND)
     const btnFree = document.getElementById('mode-free');
+    const btnGuided = document.getElementById('mode-guided');
     function updateModeUI() {
-      const g = state.mode === 'guided';
-      btnGuided.className = `px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${g ? 'bg-white text-terracotta shadow-sm' : 'text-espressoLight hover:text-espresso'}`;
-      btnFree.className = `px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${!g ? 'bg-white text-sageDark shadow-sm' : 'text-espressoLight hover:text-espresso'}`;
+      const f = state.mode === 'free';
+      btnFree.className = `px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer ${f ? 'bg-white text-sageDark shadow-sm' : 'text-espressoLight hover:text-espresso'}`;
+      btnGuided.className = `px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer ${!f ? 'bg-white text-terracotta shadow-sm' : 'text-espressoLight hover:text-espresso'}`;
     }
-    btnGuided.addEventListener('click', () => { state.mode = 'guided'; SoundFX.playClick(); updateModeUI(); saveState(); renderGuides(); renderTray(); updateProgressAndToolbar(); });
     btnFree.addEventListener('click', () => { state.mode = 'free'; SoundFX.playClick(); updateModeUI(); saveState(); renderGuides(); renderTray(); updateProgressAndToolbar(); });
+    btnGuided.addEventListener('click', () => { state.mode = 'guided'; SoundFX.playClick(); updateModeUI(); saveState(); renderGuides(); renderTray(); updateProgressAndToolbar(); });
 
     // Peek Guide Toggle
     document.getElementById('btn-peek').addEventListener('click', () => {
@@ -1329,12 +1524,17 @@
       SoundFX.playClick();
     });
 
-    // Sound Toggle
+    // Sound Toggle (respects ambient weather audio too)
     document.getElementById('btn-sound').addEventListener('click', () => {
       SoundFX.enabled = !SoundFX.enabled;
       document.getElementById('sound-on-icon').classList.toggle('hidden', !SoundFX.enabled);
       document.getElementById('sound-off-icon').classList.toggle('hidden', SoundFX.enabled);
-      if (SoundFX.enabled) SoundFX.playClick();
+      if (SoundFX.enabled) {
+        SoundFX.playClick();
+        SoundFX.updateAmbient(state.weather);
+      } else {
+        SoundFX.stopAmbient();
+      }
     });
 
     // Reset Modal
@@ -1354,212 +1554,125 @@
       showToast('Room cleared — ready to decorate again!');
     });
 
-    /* =========================================================================
-     * 8. EXPORT HIGH-RES PNG SNAPSHOT (SAFE LOCAL / CORS + 1-CLICK UNLOCK)
-     * ========================================================================= */
-    const snapshotModal = document.getElementById('snapshot-modal');
-    const snapshotCanvasHolder = document.getElementById('snapshot-canvas-holder');
-    const unlockFilesInput = document.getElementById('unlock-files-input');
-    const btnUnlockDownload = document.getElementById('btn-unlock-download');
-    const exportDataUrlCache = {};
-
-    function getBaseNameLower(path) {
-      return String(path || '').split('/').pop().split('\\').pop().split('?')[0].toLowerCase();
-    }
-
-    function readFileAsDataUrl(file) {
+    // Export 1600x1320 Cozy Postcard PNG
+    function loadImg(src) {
       return new Promise((res, rej) => {
-        const reader = new FileReader();
-        reader.onload = () => res(reader.result);
-        reader.onerror = rej;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    document.getElementById('snapshot-close').addEventListener('click', () => {
-      snapshotModal.classList.add('hidden');
-      SoundFX.playClick();
-    });
-    snapshotModal.addEventListener('click', (e) => {
-      if (e.target === snapshotModal) {
-        snapshotModal.classList.add('hidden');
-        SoundFX.playClick();
-      }
-    });
-
-    btnUnlockDownload.addEventListener('click', () => {
-      SoundFX.playClick();
-      unlockFilesInput.value = '';
-      unlockFilesInput.click();
-    });
-
-    unlockFilesInput.addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (files.length === 0) return;
-
-      const knownNames = new Set([
-        getBaseNameLower(ROOM_CONFIG.emptyRoom),
-        ...STICKERS.map(s => getBaseNameLower(s.src))
-      ]);
-
-      let matchedCount = 0;
-      for (const file of files) {
-        const key = getBaseNameLower(file.name);
-        if (!knownNames.has(key)) continue;
-        try {
-          exportDataUrlCache[key] = await readFileAsDataUrl(file);
-          matchedCount++;
-        } catch (err) {
-          console.warn('Could not read selected file:', file.name, err);
-        }
-      }
-
-      if (matchedCount === 0) {
-        showToast('No matching room or sticker filenames were found in that selection.');
-        return;
-      }
-
-      snapshotModal.classList.add('hidden');
-      showToast(`Unlocked ${matchedCount} image${matchedCount === 1 ? '' : 's'} — downloading PNG...`);
-      await runPngExport();
-    });
-
-    function loadExportImage(src, existingImgEl = null) {
-      return new Promise((res, rej) => {
-        const cachedDataUrl = exportDataUrlCache[getBaseNameLower(src)];
-        if (cachedDataUrl) {
-          const i = new Image();
-          i.onload = () => res(i);
-          i.onerror = rej;
-          i.src = cachedDataUrl;
-          return;
-        }
-        if (existingImgEl && existingImgEl.complete && existingImgEl.naturalWidth > 0) {
-          res(existingImgEl);
-          return;
-        }
         const i = new Image();
-        // Only set crossOrigin for cross-origin http(s) URLs; never on relative paths or file://
-        if (location.protocol !== 'file:' && /^https?:\/\//i.test(src)) {
-          try {
-            if (new URL(src, location.href).origin !== location.origin) {
-              i.crossOrigin = 'anonymous';
-            }
-          } catch (e) { /* ignore URL parse errors */ }
-        }
+        i.crossOrigin = 'anonymous';
         i.onload = () => res(i);
         i.onerror = rej;
         i.src = src;
       });
     }
 
-    function drawImageCover(ctx, img, w, h) {
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
-      if (!iw || !ih) return;
-      const imgRatio = iw / ih;
-      const targetRatio = w / h;
-      let sx = 0, sy = 0, sw = iw, sh = ih;
-      if (imgRatio > targetRatio) {
-        sw = ih * targetRatio;
-        sx = (iw - sw) / 2;
-      } else {
-        sh = iw / targetRatio;
-        sy = (ih - sh) / 2;
-      }
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-    }
-
-    async function runPngExport() {
-      const W = 1600, H = 1200;
-      const c = document.createElement('canvas');
-      c.width = W;
-      c.height = H;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#FDF8F3';
-      ctx.fillRect(0, 0, W, H);
-
-      let drawnCount = 0;
-
-      // 1. Draw Room Background with object-cover framing
-      try {
-        const bg = await loadExportImage(ROOM_CONFIG.emptyRoom, roomBgImg);
-        drawImageCover(ctx, bg, W, H);
-        drawnCount++;
-      } catch (e) { /* ignore if background missing */ }
-
-      // 2. Draw Placed Stickers sorted by zIndex with exact perspective transforms
-      const sorted = [...state.placed].sort((a, b) => safeNum(a.zIndex, 1) - safeNum(b.zIndex, 1));
-      for (const item of sorted) {
-        const def = getStickerDef(item.stickerId);
-        if (!def) continue;
-        try {
-          const placedImgEl = stickersLayer.querySelector(`[data-uid="${item.uid}"] img`);
-          const trayImgEl = stickerTray.querySelector(`[data-sticker-id="${def.id}"] img`);
-          const img = await loadExportImage(def.src, placedImgEl || trayImgEl);
-          const iw = img.naturalWidth || img.width;
-          const ih = img.naturalHeight || img.height;
-          if (!iw || !ih) continue;
-
-          const xPct = safeNum(item.xPct, def.defaultX);
-          const yPct = safeNum(item.yPct, def.defaultY);
-          const scale = safeNum(item.scale, 1);
-          const sxRad = (safeNum(item.skewX, 0) * Math.PI) / 180;
-          const syRad = (safeNum(item.skewY, 0) * Math.PI) / 180;
-          const rotRad = (safeNum(item.rotate, 0) * Math.PI) / 180;
-          const size = W * (((def.defaultScale || 14) * scale) / 100);
-
-          ctx.save();
-          ctx.translate(W * (xPct / 100), H * (yPct / 100));
-          const tanY = Number.isFinite(Math.tan(syRad)) ? Math.tan(syRad) : 0;
-          const tanX = Number.isFinite(Math.tan(sxRad)) ? Math.tan(sxRad) : 0;
-          if (tanX !== 0 || tanY !== 0) {
-            ctx.transform(1, tanY, tanX, 1, 0, 0);
-          }
-          if (rotRad !== 0) ctx.rotate(rotRad);
-          if (item.flipX) ctx.scale(-1, 1);
-
-          // Subtle soft shadow matching die-cut look on stage
-          ctx.shadowColor = 'rgba(66, 57, 52, 0.16)';
-          ctx.shadowBlur = 12;
-          ctx.shadowOffsetY = 6;
-
-          const aspect = iw / ih;
-          let dw = size, dh = size;
-          if (aspect > 1) dh = size / aspect;
-          else dw = size * aspect;
-          ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
-          ctx.restore();
-          drawnCount++;
-        } catch (e) { /* skip broken */ }
-      }
-
-      if (drawnCount === 0) {
-        showToast('No room or sticker images are loaded yet — check your image paths.');
-        return;
-      }
-
-      // 3. Export PNG or open 1-Click Unlock modal on file:// SecurityError
-      try {
-        const dataUrl = c.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.download = 'my-sticker-therapy-room.png';
-        a.href = dataUrl;
-        a.click();
-        SoundFX.playPop();
-        showToast('Saved as my-sticker-therapy-room.png!');
-      } catch (err) {
-        c.className = 'w-full h-auto rounded-2xl border border-sand shadow-sm block';
-        snapshotCanvasHolder.innerHTML = '';
-        snapshotCanvasHolder.appendChild(c);
-        snapshotModal.classList.remove('hidden');
-        SoundFX.playPop();
-      }
-    }
-
     document.getElementById('btn-download').addEventListener('click', async () => {
       SoundFX.playClick();
-      await runPngExport();
+      try {
+        const CW = 1600, CH = 1320;
+        const pad = 56;
+        const RW = CW - pad * 2;
+        const RH = Math.round(RW * 0.75); // 4:3 room inside postcard
+
+        const c = document.createElement('canvas');
+        c.width = CW;
+        c.height = CH;
+        const ctx = c.getContext('2d');
+
+        // Warm cream postcard base
+        ctx.fillStyle = '#FDF8F3';
+        ctx.fillRect(0, 0, CW, CH);
+
+        // Soft inner border
+        ctx.strokeStyle = '#E8DDD0';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(20, 20, CW - 40, CH - 40);
+
+        // Clip & draw room frame
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad, pad, RW, RH);
+        ctx.clip();
+
+        ctx.fillStyle = '#FDE9E1';
+        ctx.fillRect(pad, pad, RW, RH);
+
+        try {
+          const bg = await loadImg(ROOM_CONFIG.emptyRoom);
+          ctx.drawImage(bg, pad, pad, RW, RH);
+        } catch { /* ignore if missing */ }
+
+        const sorted = [...state.placed].sort((a, b) => safeNum(a.zIndex, 1) - safeNum(b.zIndex, 1));
+        for (const item of sorted) {
+          const def = getStickerDef(item.stickerId);
+          if (!def) continue;
+          try {
+            const img = await loadImg(def.src);
+            const xPct = safeNum(item.xPct, def.defaultX);
+            const yPct = safeNum(item.yPct, def.defaultY);
+            const scale = safeNum(item.scale, 1);
+            const sxRad = (safeNum(item.skewX, 0) * Math.PI) / 180;
+            const syRad = (safeNum(item.skewY, 0) * Math.PI) / 180;
+            const rotRad = (safeNum(item.rotate, 0) * Math.PI) / 180;
+            const size = RW * (((def.defaultScale || 14) * scale) / 100);
+
+            ctx.save();
+            ctx.translate(pad + RW * (xPct / 100), pad + RH * (yPct / 100));
+            const tanY = Number.isFinite(Math.tan(syRad)) ? Math.tan(syRad) : 0;
+            const tanX = Number.isFinite(Math.tan(sxRad)) ? Math.tan(sxRad) : 0;
+            if (tanX !== 0 || tanY !== 0) ctx.transform(1, tanY, tanX, 1, 0, 0);
+            if (rotRad !== 0) ctx.rotate(rotRad);
+            if (item.flipX) ctx.scale(-1, 1);
+
+            const aspect = (img.width && img.height) ? (img.width / img.height) : 1;
+            let dw = size, dh = size;
+            if (aspect > 1) dh = size / aspect;
+            else dw = size * aspect;
+            ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+            ctx.restore();
+          } catch { /* skip broken */ }
+        }
+
+        // Apply active weather tint overlay on postcard room
+        const wMeta = WEATHERS[state.weather] || WEATHERS.sunshine;
+        ctx.fillStyle = wMeta.tint;
+        ctx.fillRect(pad, pad, RW, RH);
+        ctx.restore();
+
+        // Room frame border
+        ctx.strokeStyle = '#E8DDD0';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(pad, pad, RW, RH);
+
+        // Weather Stamp in top-right corner of postcard
+        ctx.save();
+        ctx.fillStyle = '#FDF8F3';
+        ctx.strokeStyle = '#F4B8A1';
+        ctx.lineWidth = 3;
+        ctx.fillRect(CW - 170, 74, 96, 108);
+        ctx.strokeRect(CW - 170, 74, 96, 108);
+        ctx.font = '44px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(wMeta.icon, CW - 122, 128);
+        ctx.restore();
+
+        // Delicate bottom caption
+        const dateStr = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        ctx.fillStyle = '#7A6D65';
+        ctx.font = '600 28px Quicksand, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`My Cozy Sticker Room  •  ${wMeta.label}  •  ${dateStr}`, CW / 2, pad + RH + (CH - (pad + RH)) / 2);
+
+        const a = document.createElement('a');
+        a.download = `cozy-room-postcard-${state.weather}.png`;
+        a.href = c.toDataURL('image/png');
+        a.click();
+        SoundFX.playPop();
+        showToast('Postcard saved!');
+      } catch {
+        showToast('Could not export postcard (check image paths).');
+      }
     });
 
     // Init
@@ -1570,6 +1683,8 @@
       renderGuides();
       renderTray();
       renderPlacedStickers();
+      applyWeather(state.weather, false);
+      animateWeather();
     });
   </script>
 </body>
