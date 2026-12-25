@@ -2055,7 +2055,8 @@
         a.href = c.toDataURL('image/png');
         a.click();
         SoundFX.playPop();
-        showToast(`${wMeta.label} postcard saved!`);
+        // showToast(`${wMeta.label} postcard saved!`);
+        showToast(`${wMeta.label} postcard saved! On mobile, check your Files / Downloads folder.`);
       } catch {
         showToast('Could not export postcard (open via local server or GitHub Pages).');
       }
