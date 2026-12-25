@@ -195,21 +195,18 @@
       }
     }
 
-    /* Subtle right-edge fade hint on mobile tray */
-    .tray-scroll-fade {
-      background: linear-gradient(to left, rgba(255, 252, 248, 0.95), rgba(255, 252, 248, 0));
-    }
-
     /* Weather Ambient Overlays */
     @keyframes sunShift {
-      0%, 100% { opacity: 0.62; transform: translate(0, 0) scale(1); }
-      50% { opacity: 0.85; transform: translate(2%, 1%) scale(1.04); }
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 0.88; transform: scale(1.03); }
     }
     .weather-sunbeam {
-      background: linear-gradient(125deg,
-        rgba(255, 232, 163, 0.42) 0%,
-        rgba(255, 224, 140, 0.18) 28%,
-        rgba(255, 240, 200, 0.0) 62%);
+      background: radial-gradient(
+        circle at 12% 10%,
+        rgba(255, 232, 163, 0.45) 0%,
+        rgba(255, 224, 140, 0.16) 36%,
+        rgba(255, 240, 200, 0) 70%
+      );
       animation: sunShift 7s ease-in-out infinite;
     }
 
@@ -466,36 +463,36 @@
             <label class="flex items-center gap-1.5 text-[11px] font-semibold text-espressoLight">
               <span>Slant X</span>
               <input id="skewx-slider" type="range" min="-35" max="35" value="0" class="w-16 sm:w-20 accent-[#DC8567] cursor-pointer" />
-              <span id="skewx-badge" class="w-7 text-right text-espresso tabular-nums">0°</span>
-            </label>
-            <label class="flex items-center gap-1.5 text-[11px] font-semibold text-espressoLight">
-              <span>Tilt</span>
-              <input id="rotate-slider" type="range" min="-30" max="30" value="0" class="w-14 sm:w-16 accent-[#86A596] cursor-pointer" />
-              <span id="rotate-badge" class="w-7 text-right text-espresso tabular-nums">0°</span>
-            </label>
-            <button data-action="reset-angle" type="button" class="px-2 py-1 rounded-lg bg-oatmeal hover:bg-peachSoft text-[11px] font-semibold text-espresso hover:text-terracottaDark transition cursor-pointer border border-sand">
-              Reset
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STICKER TRAY (Horizontal swipe strip on mobile, 2-col sidebar on desktop) -->
+    <!-- STICKER TRAY (Horizontal swipe strip with Left/Right arrows on mobile, 2-col sidebar on desktop) -->
     <aside class="w-full lg:w-72 xl:w-80 glass-card rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col shrink-0 lg:max-h-[calc(100vh-110px)]">
       <div class="flex items-center justify-between mb-1.5 sm:mb-3 px-1">
         <div>
           <h2 class="font-display font-bold text-sm sm:text-base text-espresso leading-tight">Furniture Tray</h2>
-          <p class="text-[10px] sm:text-[11px] text-espressoLight">Tap to add · Swipe to browse · Hold to drag</p>
+          <p class="text-[10px] sm:text-[11px] text-espressoLight">Use arrows to browse · Tap to add</p>
         </div>
         <span id="sticker-count-badge" class="text-[11px] font-semibold px-2.5 py-0.5 sm:py-1 rounded-full bg-oatmeal text-espressoLight border border-sand">15</span>
       </div>
 
-      <div class="relative flex-1 min-h-0 flex flex-col">
-        <div id="sticker-tray" class="cozy-scroll flex flex-nowrap overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto lg:grid lg:grid-cols-2 gap-2.5 sm:gap-3 pb-1.5 pr-8 lg:pr-1">
+      <div class="flex items-center gap-1.5 flex-1 min-h-0 lg:block">
+        <!-- Mobile Left Scroll Arrow -->
+        <button id="tray-prev" type="button" aria-label="Scroll furniture left"
+          class="lg:hidden w-9 h-14 shrink-0 rounded-2xl bg-oatmeal/90 hover:bg-peachSoft active:scale-95 border border-sand text-espresso flex items-center justify-center shadow-sm transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <div id="sticker-tray" class="cozy-scroll flex-1 min-w-0 flex flex-nowrap overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto lg:grid lg:grid-cols-2 gap-2.5 sm:gap-3 pb-1 pr-1 lg:max-h-full">
           <!-- Populated by JS -->
         </div>
-        <div class="tray-scroll-fade pointer-events-none absolute top-0 right-0 bottom-1 w-8 lg:hidden"></div>
+
+        <!-- Mobile Right Scroll Arrow -->
+        <button id="tray-next" type="button" aria-label="Scroll furniture right"
+          class="lg:hidden w-9 h-14 shrink-0 rounded-2xl bg-oatmeal/90 hover:bg-peachSoft active:scale-95 border border-sand text-espresso flex items-center justify-center shadow-sm transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
       </div>
     </aside>
   </main>
@@ -861,6 +858,8 @@
     const guideLayer = document.getElementById('guide-layer');
     const stickersLayer = document.getElementById('stickers-layer');
     const stickerTray = document.getElementById('sticker-tray');
+    const trayPrevBtn = document.getElementById('tray-prev');
+    const trayNextBtn = document.getElementById('tray-next');
     const selectionToolbar = document.getElementById('selection-toolbar');
     const angleDrawer = document.getElementById('angle-drawer');
     const btnToggleAngle = document.getElementById('btn-toggle-angle');
@@ -928,30 +927,44 @@
     }
 
     /* =========================================================================
-     * 5. AMBIENT WEATHER CANVAS ENGINE
+     * 5. AMBIENT WEATHER CANVAS ENGINE (DPR-SAFE + RESIZEOBSERVER)
      * ========================================================================= */
     let weatherParticles = [];
+    let weatherW = 0;
+    let weatherH = 0;
 
     function resizeWeatherCanvas() {
       const rect = roomStage.getBoundingClientRect();
-      weatherCanvas.width = Math.max(1, Math.floor(rect.width));
-      weatherCanvas.height = Math.max(1, Math.floor(rect.height));
+      if (rect.width < 1 || rect.height < 1) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextW = Math.round(rect.width);
+      const nextH = Math.round(rect.height);
+      if (nextW === weatherW && nextH === weatherH && weatherCanvas.width === Math.round(nextW * dpr)) {
+        return;
+      }
+      weatherW = nextW;
+      weatherH = nextH;
+      weatherCanvas.width = Math.max(1, Math.round(weatherW * dpr));
+      weatherCanvas.height = Math.max(1, Math.round(weatherH * dpr));
+      wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      wCtx.clearRect(0, 0, weatherW, weatherH);
+      seedWeatherParticles();
     }
 
     function seedWeatherParticles() {
-      const w = weatherCanvas.width || 640;
-      const h = weatherCanvas.height || 480;
+      const w = weatherW || 640;
+      const h = weatherH || 480;
       weatherParticles = [];
 
       if (state.weather === 'sunshine') {
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 22; i++) {
           weatherParticles.push({
-            x: Math.random() * w * 0.75,
-            y: Math.random() * h * 0.75,
-            r: 1.5 + Math.random() * 2.5,
-            vx: 0.12 + Math.random() * 0.18,
-            vy: -0.08 + Math.random() * 0.22,
-            alpha: 0.25 + Math.random() * 0.45
+            x: Math.random() * w * 0.85,
+            y: Math.random() * h * 0.85,
+            r: 1.5 + Math.random() * 2.4,
+            vx: 0.1 + Math.random() * 0.16,
+            vy: -0.08 + Math.random() * 0.2,
+            alpha: 0.22 + Math.random() * 0.42
           });
         }
       } else if (state.weather === 'raining' || state.weather === 'thundering') {
@@ -969,12 +982,11 @@
         const leafColors = ['#F4B8A1', '#A8C3B4', '#FCE1C8', '#E8DDD0'];
         for (let i = 0; i < 16; i++) {
           weatherParticles.push({
-            type: i < 5 ? 'streak' : 'leaf',
             x: Math.random() * w,
             y: Math.random() * h,
-            vx: i < 5 ? 4.5 + Math.random() * 2 : 1.6 + Math.random() * 1.6,
+            vx: 1.4 + Math.random() * 1.6,
             phase: Math.random() * Math.PI * 2,
-            size: i < 5 ? 45 + Math.random() * 55 : 4 + Math.random() * 4,
+            size: 4 + Math.random() * 4,
             color: leafColors[i % leafColors.length]
           });
         }
@@ -982,58 +994,52 @@
     }
 
     function animateWeather() {
-      const w = weatherCanvas.width;
-      const h = weatherCanvas.height;
-      wCtx.clearRect(0, 0, w, h);
+      if (weatherW > 0 && weatherH > 0) {
+        const w = weatherW;
+        const h = weatherH;
+        wCtx.clearRect(0, 0, w, h);
 
-      if (state.weather === 'sunshine') {
-        weatherParticles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x > w || p.y < 0 || p.y > h) {
-            p.x = Math.random() * w * 0.4;
-            p.y = Math.random() * h * 0.65;
-          }
-          wCtx.beginPath();
-          wCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          wCtx.fillStyle = `rgba(255, 244, 200, ${p.alpha})`;
-          wCtx.fill();
-        });
-      } else if (state.weather === 'raining' || state.weather === 'thundering') {
-        wCtx.lineWidth = state.weather === 'thundering' ? 1.6 : 1.2;
-        wCtx.lineCap = 'round';
-        weatherParticles.forEach(p => {
-          p.x -= p.speed * 0.35;
-          p.y += p.speed;
-          if (p.y > h + 20 || p.x < -20) {
-            p.y = -20;
-            p.x = Math.random() * w * 1.3;
-          }
-          wCtx.strokeStyle = state.weather === 'thundering'
-            ? `rgba(215, 230, 248, ${p.alpha})`
-            : `rgba(225, 240, 252, ${p.alpha})`;
-          wCtx.beginPath();
-          wCtx.moveTo(p.x, p.y);
-          wCtx.lineTo(p.x - p.len * 0.35, p.y + p.len);
-          wCtx.stroke();
-        });
-      } else if (state.weather === 'windy') {
-        const t = performance.now() * 0.002;
-        weatherParticles.forEach(p => {
-          p.x += p.vx;
-          p.y += Math.sin(t + p.phase) * 0.7;
-          if (p.x > w + 60) {
-            p.x = -60;
-            p.y = Math.random() * h;
-          }
-          if (p.type === 'streak') {
-            wCtx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
-            wCtx.lineWidth = 1.4;
+        if (state.weather === 'sunshine') {
+          // Soft circular dust motes only (never lines)
+          weatherParticles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x > w + 10 || p.y < -10 || p.y > h + 10) {
+              p.x = Math.random() * w * 0.45;
+              p.y = Math.random() * h * 0.7;
+            }
+            wCtx.beginPath();
+            wCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            wCtx.fillStyle = `rgba(255, 244, 200, ${p.alpha})`;
+            wCtx.fill();
+          });
+        } else if (state.weather === 'raining' || state.weather === 'thundering') {
+          wCtx.lineWidth = state.weather === 'thundering' ? 1.6 : 1.2;
+          wCtx.lineCap = 'round';
+          weatherParticles.forEach(p => {
+            p.x -= p.speed * 0.35;
+            p.y += p.speed;
+            if (p.y > h + 20 || p.x < -20) {
+              p.y = -20;
+              p.x = Math.random() * w * 1.3;
+            }
+            wCtx.strokeStyle = state.weather === 'thundering'
+              ? `rgba(215, 230, 248, ${p.alpha})`
+              : `rgba(225, 240, 252, ${p.alpha})`;
             wCtx.beginPath();
             wCtx.moveTo(p.x, p.y);
-            wCtx.quadraticCurveTo(p.x + p.size * 0.5, p.y - 6, p.x + p.size, p.y);
+            wCtx.lineTo(p.x - p.len * 0.35, p.y + p.len);
             wCtx.stroke();
-          } else {
+          });
+        } else if (state.weather === 'windy') {
+          const t = performance.now() * 0.002;
+          weatherParticles.forEach(p => {
+            p.x += p.vx;
+            p.y += Math.sin(t + p.phase) * 0.7;
+            if (p.x > w + 20) {
+              p.x = -20;
+              p.y = Math.random() * h;
+            }
             wCtx.save();
             wCtx.translate(p.x, p.y);
             wCtx.rotate(t + p.phase);
@@ -1042,8 +1048,8 @@
             wCtx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
             wCtx.fill();
             wCtx.restore();
-          }
-        });
+          });
+        }
       }
 
       requestAnimationFrame(animateWeather);
@@ -1065,6 +1071,9 @@
         btn.classList.toggle('text-espressoLight', !active);
       });
 
+      if (weatherW > 0 && weatherH > 0) {
+        wCtx.clearRect(0, 0, weatherW, weatherH);
+      }
       resizeWeatherCanvas();
       seedWeatherParticles();
       if (playAudio) SoundFX.updateAmbient(weatherKey);
@@ -1078,9 +1087,38 @@
       applyWeather(btn.dataset.weather, true);
     });
 
-    window.addEventListener('resize', () => {
-      resizeWeatherCanvas();
-    });
+    if (typeof ResizeObserver !== 'undefined') {
+      const stageObserver = new ResizeObserver(() => resizeWeatherCanvas());
+      stageObserver.observe(roomStage);
+    } else {
+      window.addEventListener('resize', resizeWeatherCanvas);
+    }
+
+    /* =========================================================================
+     * 5B. MOBILE FURNITURE TRAY LEFT / RIGHT ARROW CONTROLS
+     * ========================================================================= */
+    function updateTrayArrows() {
+      if (!trayPrevBtn || !trayNextBtn || !stickerTray) return;
+      const atStart = stickerTray.scrollLeft <= 2;
+      const atEnd = stickerTray.scrollLeft + stickerTray.clientWidth >= stickerTray.scrollWidth - 2;
+      trayPrevBtn.classList.toggle('opacity-35', atStart);
+      trayPrevBtn.classList.toggle('pointer-events-none', atStart);
+      trayNextBtn.classList.toggle('opacity-35', atEnd);
+      trayNextBtn.classList.toggle('pointer-events-none', atEnd);
+    }
+
+    if (trayPrevBtn && trayNextBtn) {
+      trayPrevBtn.addEventListener('click', () => {
+        SoundFX.playClick();
+        stickerTray.scrollBy({ left: -220, behavior: 'smooth' });
+      });
+      trayNextBtn.addEventListener('click', () => {
+        SoundFX.playClick();
+        stickerTray.scrollBy({ left: 220, behavior: 'smooth' });
+      });
+      stickerTray.addEventListener('scroll', updateTrayArrows, { passive: true });
+      window.addEventListener('resize', updateTrayArrows);
+    }
 
     /* =========================================================================
      * 6. RENDERING (BACKGROUND, GUIDED SILHOUETTES, TRAY, PLACED STICKERS)
@@ -1165,6 +1203,8 @@
         card.addEventListener('pointerdown', (e) => handleTrayPointerDown(e, def));
         stickerTray.appendChild(card);
       });
+
+      requestAnimationFrame(updateTrayArrows);
     }
 
     function renderPlacedStickers(popUid = null) {
@@ -1276,36 +1316,19 @@
     function handleTrayPointerDown(e, def) {
       const startX = e.clientX;
       const startY = e.clientY;
-      let lastX = startX;
-      let lastY = startY;
 
-      const prepareGhost = () => {
+      // Desktop mouse: full drag-and-drop from tray + click-to-add
+      if (e.pointerType === 'mouse') {
+        e.preventDefault();
+        SoundFX.playPeel();
+        let moved = false;
+
         const ghostImg = document.createElement('img');
         ghostImg.src = def.src;
         ghostImg.className = 'w-full h-full object-contain diecut-img';
         ghostImg.onerror = () => { ghostImg.src = createFallbackSVG(def.name, def.src); };
         dragGhost.innerHTML = '';
         dragGhost.appendChild(ghostImg);
-      };
-
-      const updateGhostAndGuide = (clientX, clientY) => {
-        dragGhost.style.left = `${clientX}px`;
-        dragGhost.style.top = `${clientY}px`;
-        const rect = roomStage.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          const xPct = ((clientX - rect.left) / rect.width) * 100;
-          const yPct = ((clientY - rect.top) / rect.height) * 100;
-          const targetEl = guideLayer.querySelector(`[data-target-for="${def.id}"]`);
-          if (targetEl) targetEl.classList.toggle('is-near', checkMagneticSnap(def, xPct, yPct));
-        }
-      };
-
-      // Mouse pointer: immediate drag after > 7px movement, click to add
-      if (e.pointerType === 'mouse') {
-        e.preventDefault();
-        SoundFX.playPeel();
-        let moved = false;
-        prepareGhost();
 
         const onMove = (ev) => {
           if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 7) {
@@ -1313,7 +1336,15 @@
             dragGhost.style.display = 'flex';
           }
           if (moved) {
-            updateGhostAndGuide(ev.clientX, ev.clientY);
+            dragGhost.style.left = `${ev.clientX}px`;
+            dragGhost.style.top = `${ev.clientY}px`;
+            const rect = roomStage.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              const xPct = ((ev.clientX - rect.left) / rect.width) * 100;
+              const yPct = ((ev.clientY - rect.top) / rect.height) * 100;
+              const targetEl = guideLayer.querySelector(`[data-target-for="${def.id}"]`);
+              if (targetEl) targetEl.classList.toggle('is-near', checkMagneticSnap(def, xPct, yPct));
+            }
           }
         };
 
@@ -1347,88 +1378,20 @@
         return;
       }
 
-      // Touch / Pen pointer: DO NOT preventDefault on pointerdown so native scroll works smoothly
-      let isDragging = false;
-      let scrolled = false;
-      let holdTimer = null;
-
-      const onTouchMoveLock = (ev) => {
-        if (isDragging) {
-          ev.preventDefault();
-        }
-      };
-
-      const onMove = (ev) => {
-        lastX = ev.clientX;
-        lastY = ev.clientY;
-        const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-
-        if (!isDragging) {
-          if (dist > 10) {
-            scrolled = true;
-            if (holdTimer) {
-              clearTimeout(holdTimer);
-              holdTimer = null;
-            }
-          }
-          return;
-        }
-
-        updateGhostAndGuide(ev.clientX, ev.clientY);
-      };
-
-      const cleanup = () => {
-        if (holdTimer) {
-          clearTimeout(holdTimer);
-          holdTimer = null;
-        }
-        window.removeEventListener('pointermove', onMove);
+      // Touch / Pen: never preventDefault so native scrolling stays effortless; clean tap (<10px) adds sticker
+      const onUp = (ev) => {
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onCancel);
-        window.removeEventListener('touchmove', onTouchMoveLock, { passive: false });
-        dragGhost.style.display = 'none';
-        guideLayer.querySelectorAll('.is-near').forEach(el => el.classList.remove('is-near'));
-      };
-
-      const onCancel = () => {
-        cleanup();
-      };
-
-      const onUp = (ev) => {
-        const wasDragging = isDragging;
-        const wasScrolled = scrolled;
-        const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-        cleanup();
-
-        if (wasDragging) {
-          const rect = roomStage.getBoundingClientRect();
-          if (
-            rect.width > 0 && rect.height > 0 &&
-            ev.clientX >= rect.left && ev.clientX <= rect.right &&
-            ev.clientY >= rect.top && ev.clientY <= rect.bottom
-          ) {
-            const xPct = ((ev.clientX - rect.left) / rect.width) * 100;
-            const yPct = ((ev.clientY - rect.top) / rect.height) * 100;
-            addSticker(def.id, xPct, yPct);
-          }
-        } else if (!wasScrolled && dist <= 10) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 10) {
           addSticker(def.id, 50 + (Math.random() - 0.5) * 8, 56 + (Math.random() - 0.5) * 8);
         }
       };
 
-      holdTimer = setTimeout(() => {
-        holdTimer = null;
-        if (scrolled) return;
-        isDragging = true;
-        window.addEventListener('touchmove', onTouchMoveLock, { passive: false });
-        SoundFX.playPeel();
-        try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) { /* ignore */ }
-        prepareGhost();
-        dragGhost.style.display = 'flex';
-        updateGhostAndGuide(lastX, lastY);
-      }, 260);
+      const onCancel = () => {
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+      };
 
-      window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onCancel);
     }
